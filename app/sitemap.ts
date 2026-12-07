@@ -1,12 +1,10 @@
 import { MetadataRoute } from 'next';
 import { MOCK_DATA } from '@/lib/data';
+import { getServerApiBase, SITE_URL } from '@/lib/config';
 
 async function getPortfolioData() {
     try {
-        let apiUri = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api';
-        if (apiUri.startsWith('/')) {
-            apiUri = 'http://localhost:5000/api';
-        }
+        const apiUri = getServerApiBase();
         const res = await fetch(`${apiUri}/portfolio`, {
             next: { revalidate: 3600 },
         });
@@ -20,7 +18,7 @@ async function getPortfolioData() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://nagarjun-avala.vercel.app';
+    const baseUrl = SITE_URL;
     const data = await getPortfolioData();
 
     const staticRoutes: MetadataRoute.Sitemap = [
