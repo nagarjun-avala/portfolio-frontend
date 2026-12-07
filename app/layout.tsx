@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Analytics } from "@vercel/analytics/react";
 import VisitorTracker from "@/components/VisitorTracker";
+import { SITE_URL } from "@/lib/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +26,7 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Nagarjun Avala | Portfolio",
   description: "Full-stack developer and technical entrepreneur building scalable products.",
 };
@@ -48,11 +50,11 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               "name": "Nagarjun Avala",
-              "url": "https://nagarjunavala.com/",
+              "url": `${SITE_URL}/`,
               "jobTitle": "Full Stack Web Developer & DevOps Engineer",
               "sameAs": [
-                "https://github.com/navaops",
-                "https://www.linkedin.com/in/nagarjun-avala-23910b2b8/"
+                "https://github.com/nagarjun-avala",
+                "https://www.linkedin.com/in/nagarjun-avala/"
               ]
             })
           }}
@@ -64,7 +66,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               "name": "Nagarjun Avala | Portfolio",
-              "url": "https://nagarjunavala.com/"
+              "url": `${SITE_URL}/`
             })
           }}
         />

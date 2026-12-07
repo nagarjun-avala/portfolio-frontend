@@ -3,14 +3,12 @@ import { Blog } from '@/lib/types';
 import Navbar from '@/components/Navbar';
 import { Metadata } from 'next';
 import BlogDetailWrapper from './BlogDetailWrapper';
+import { getServerApiBase } from '@/lib/config';
 
 // Fetch Blog Data
 async function getBlog(id: string): Promise<Blog | null> {
     try {
-        let apiUri = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
-        if (apiUri.startsWith('/')) {
-            apiUri = "http://localhost:5000/api";
-        }
+        const apiUri = getServerApiBase();
         const res = await fetch(`${apiUri}/portfolio/blogs/${id}`, {
             next: { revalidate: 60 }
         });
