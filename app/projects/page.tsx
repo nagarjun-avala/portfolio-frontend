@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import { Project } from '@/lib/types';
 import { MOCK_DATA } from '@/lib/data';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/site/PageShell';
+import Breadcrumb from '@/components/site/Breadcrumb';
 import ProjectsListingClient from './ProjectsListingClient';
 import { getServerApiBase } from '@/lib/config';
 
@@ -35,9 +36,16 @@ export default async function ProjectsPage() {
     const projects = await getAllProjects();
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-            <Navbar isDetailView={false} />
+        <PageShell>
+            <Breadcrumb segments={[{ label: "work" }]} />
+            <header className="tm-container pb-7 pt-10">
+                <p className="tm-prompt mb-4">work ls -la</p>
+                <h1 className="tm-h1">Projects<span className="tm-cursor" aria-hidden /></h1>
+                <p className="mt-6 max-w-2xl leading-relaxed md:text-[17px]">
+                    Things I&apos;ve designed, built and deployed — products, tools and experiments across full-stack, cloud and DevOps.
+                </p>
+            </header>
             <ProjectsListingClient projects={projects} />
-        </div>
+        </PageShell>
     );
 }

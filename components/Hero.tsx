@@ -1,115 +1,104 @@
 "use client"
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion';
-import { Hero } from '@/lib/types'
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Magnetic from '@/components/Magnetic';
+import { Hero } from '@/lib/types';
 
 type Props = {
     data: Hero
+    resumeUrl?: string
 }
 
-// Staggered character animation for hero title words
-const WordReveal = ({ text, className }: { text: string; className?: string }) => {
-    const words = text.split(" ");
-    return (
-        <span className={className} aria-label={text}>
-            {words.map((word, i) => (
-                <motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 40, skewY: 3 }}
-                    animate={{ opacity: 1, y: 0, skewY: 0 }}
-                    transition={{ duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                    className="inline-block mr-[0.25em]"
-                >
-                    {word}
-                </motion.span>
-            ))}
-        </span>
-    );
-};
+const DEPLOY_LOG: [string, string, string][] = [
+    ["CI", "lint", "pass"],
+    ["CI", "test", "pass"],
+    ["CI", "docker build", "pass"],
+    ["CD", "push image", "done"],
+    ["CD", "rollout api", "3/3"],
+    ["  ", "health /api/health", "200 OK"],
+];
 
-export const HeroSection = ({ data }: Props) => {
-
-    const [roleIndex, setRoleIndex] = useState(0);
+/** Types out the current role, pauses, then moves to the next one. */
+function useTypedRoles(roles: string[]) {
+    const [index, setIndex] = useState(0);
+    const [length, setLength] = useState(0);
+    const role = roles[index % roles.length] ?? "";
 
     useEffect(() => {
-        if (!data) return;
-        const interval = setInterval(() => {
-            setRoleIndex((prev) => (prev + 1) % data.roles.length);
-        }, 3000);
-        return () => clearInterval(interval);
-    }, [data]);
+        if (roles.length === 0) return;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+            setLength(role.length);
+            if (roles.length < 2) return;
+            const t = setTimeout(() => { setIndex((i) => i + 1); setLength(0); }, 3500);
+            return () => clearTimeout(t);
+        }
+        if (length < role.length) {
+            const t = setTimeout(() => setLength((l) => l + 1), 55);
+            return () => clearTimeout(t);
+        }
+        if (roles.length < 2) return;
+        const t = setTimeout(() => { setIndex((i) => i + 1); setLength(0); }, 2600);
+        return () => clearTimeout(t);
+    }, [length, role, roles.length]);
 
+    return role.slice(0, length);
+}
+
+export const HeroSection = ({ data, resumeUrl }: Props) => {
+    const typed = useTypedRoles(data?.roles ?? []);
     if (!data) return null;
 
+    const fullTitle = `${data.titlePrefix} ${data.roles.join(" / ")} ${data.titleSuffix}`;
+
     return (
-        <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 scroll-mt-24">
-            {/* Background Mesh */}
-            <div className="absolute inset-0 z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-rose-400/20 dark:bg-rose-500/10 blur-[120px] rounded-full animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-150 h-150 bg-indigo-400/20 dark:bg-indigo-600/10 blur-[120px] rounded-full" />
+        <section id="hero" aria-labelledby="hero-title" className="tm-container grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr]">
+            <div>
+                <p className="tm-prompt mb-5">~ whoami</p>
+                <h1 id="hero-title" className="tm-h1">
+                    <span className="sr-only">{fullTitle}</span>
+                    <span aria-hidden>
+                        <span className="mb-3 block font-mono text-base font-normal tracking-normal text-tm-dim md:text-lg">{data.titlePrefix}</span>
+                        {/* Reserve two lines so long roles never shift the layout */}
+                        <span className="block min-h-[2em]">
+                            {typed}
+                            <span className="tm-cursor" />
+                        </span>
+                        <span className="mt-2 block text-tm-green">{data.titleSuffix}</span>
+                    </span>
+                </h1>
+                <p className="mt-6 max-w-2xl text-base leading-relaxed md:text-[17px]">{data.description}</p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <Link href={data.ctaPrimaryLink || "/projects"} className="tm-btn">
+                        $ {data.ctaPrimary.toLowerCase()}
+                    </Link>
+                    <Link href={data.ctaSecondaryLink || "/contact"} className="tm-btn-outline">
+                        $ {data.ctaSecondary.toLowerCase()}
+                    </Link>
+                    {resumeUrl && (
+                        <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="tm-btn-ghost">
+                            ↓ resume.pdf
+                        </a>
+                    )}
+                </div>
             </div>
 
-            <div className="relative z-10 text-center">
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-                    <Badge variant="secondary" className="mb-6 py-1.5 px-4 text-sm">
-                        {data.badge}
-                    </Badge>
-                </motion.div>
-
-                <h1 className="font-(--font-syne) text-5xl md:text-8xl font-bold uppercase tracking-tighter leading-[1.1] text-slate-900 dark:text-slate-100 overflow-hidden">
-                    <WordReveal text={data.titlePrefix} className="block" />
-                    <div className="h-[1.1em] overflow-hidden relative text-rose-500 dark:text-rose-400">
-                        <AnimatePresence mode='wait'>
-                            <motion.span
-                                key={roleIndex}
-                                initial={{ y: 50, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                exit={{ y: -50, opacity: 0 }}
-                                transition={{ duration: 0.5 }}
-                                className="block"
-                            >
-                                {data.roles[roleIndex]}
-                            </motion.span>
-                        </AnimatePresence>
-                    </div>
-                    <WordReveal
-                        text={data.titleSuffix}
-                        className="block text-transparent bg-clip-text bg-linear-to-b from-slate-900 to-slate-500 dark:from-white dark:to-slate-600 text-4xl md:text-6xl mt-2"
-                    />
-                </h1>
-
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8 }}
-                    className="mt-8 text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-lg mx-auto"
-                >
-                    {data.description}
-                </motion.p>
-
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
-                    className="mt-12 flex justify-center gap-4"
-                >
-                    <Magnetic>
-                        <Button size="lg" className="rounded-full text-base font-bold shadow-lg shadow-rose-500/20" asChild>
-                            <Link href={data.ctaPrimaryLink || "#work"} aria-label={data.ctaPrimary}>
-                                {data.ctaPrimary}
-                            </Link>
-                        </Button>
-                    </Magnetic>
-                    <Magnetic>
-                        <Button size="lg" variant="outline" className="rounded-full text-base" asChild>
-                            <a href={data.ctaSecondaryLink || "#connect"} aria-label={data.ctaSecondary}>{data.ctaSecondary}</a>
-                        </Button>
-                    </Magnetic>
-                </motion.div>
+            <div aria-hidden className="tm-card overflow-hidden shadow-[0_0_80px_color-mix(in_srgb,var(--tm-green)_8%,transparent)]">
+                <div className="flex items-center gap-2 border-b border-tm-line px-4 py-3 text-xs text-tm-dim">
+                    <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                    <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                    <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                    <span className="ml-2">deploy.log</span>
+                </div>
+                <pre className="overflow-x-auto p-5 text-[12.5px] leading-[1.9] md:text-[13.5px]">
+                    <span className="text-tm-dim">$</span> git push origin main{"\n"}
+                    {DEPLOY_LOG.map(([stage, step, result]) => (
+                        <span key={step}>
+                            <span className="text-tm-dim">→</span> {stage}   {step.padEnd(19, ".")} <span className={result === "3/3" ? "text-tm-amber" : "text-tm-green"}>{result}</span>{"\n"}
+                        </span>
+                    ))}
+                    {"\n"}<span className="text-tm-green">✔ deployed</span> to production{"\n"}
+                    <span className="text-tm-dim">$</span> <span className="tm-cursor h-3.5" />
+                </pre>
             </div>
         </section>
     );

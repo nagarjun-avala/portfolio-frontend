@@ -1,128 +1,47 @@
-// app/not-found.tsx
-
-'use client';
-
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { BookOpen, Home, Rocket, Search } from "lucide-react";
-import { useEffect } from "react";
+import PageShell from "@/components/site/PageShell";
+import OpenPaletteButton from "@/components/site/OpenPaletteButton";
+import { SITE_URL } from "@/lib/config";
 
 export default function NotFoundPage() {
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            // Don't fire shortcuts when user is typing in an input
-            const tag = (e.target as HTMLElement).tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-            if (e.key.toLowerCase() === 'h') window.location.href = '/';
-            if (e.key.toLowerCase() === 'b') window.location.href = '/blogs';
-            if (e.key.toLowerCase() === 'p') window.location.href = '/projects';
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, []);
-
+    const host = SITE_URL.replace(/^https?:\/\//, "");
     return (
-        <motion.section
-            className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 bg-linear-to-b from-black via-black/80 to-gray-900"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-        >
-            <div
-                className="absolute inset-0 pointer-events-none blur-xl opacity-20 animate-pulse"
-                style={{ background: "radial-gradient(circle, #0ff, #00f, #000)" }}
-            ></div>
-
-            <motion.h1
-                className="text-6xl md:text-8xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-cyan-400 to-pink-500 drop-shadow-lg"
-                initial={{ scale: 0.9 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 120 }}
-            >
-                404
-            </motion.h1>
-
-            <p className="mt-4 text-xl text-muted-foreground">
-                Oops! The page you&apos;re looking for doesn’t exist.
-            </p>
-
-            <motion.form
-                className="mt-6 w-full max-w-md"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                onSubmit={(e) => e.preventDefault()}
-            >
-                <div className="flex items-center bg-white/10 backdrop-blur rounded-xl overflow-hidden">
-                    <Search className="ml-3 text-gray-400" size={18} aria-hidden="true" />
-                    <input
-                        type="text"
-                        placeholder="Search blog or projects..."
-                        aria-label="Search blog or projects"
-                        className="w-full px-3 py-2 bg-transparent text-white placeholder-gray-400 focus:outline-none"
-                    />
+        <PageShell>
+            <section className="tm-container grid min-h-[70vh] items-center gap-14 py-16 lg:grid-cols-2">
+                <div>
+                    <p className="tm-prompt mb-4">~ cd /this-page</p>
+                    <h1>
+                        <span className="block font-display text-[8rem] font-bold leading-[0.85] text-tm-red md:text-[13rem]">404</span>
+                        <span className="mt-5 block font-display text-3xl font-bold text-tm-white md:text-[2.75rem]">No such file or directory.</span>
+                    </h1>
+                    <p className="mt-6 max-w-xl leading-relaxed md:text-[17px]">
+                        The page you&apos;re looking for was moved, deleted, or never existed. Try one of these instead.
+                    </p>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <Link href="/" className="tm-btn">$ cd ~</Link>
+                        <Link href="/projects" className="tm-btn-outline">$ ls ./work</Link>
+                        <OpenPaletteButton className="tm-btn-ghost">⌘K search</OpenPaletteButton>
+                    </div>
                 </div>
-            </motion.form>
-
-            <motion.div
-                className="mt-8 flex flex-col gap-4"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-            >
-                <Link href="/">
-                    <Button className="relative overflow-hidden flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 group">
-                        <span className="absolute inset-0 w-full h-full bg-white opacity-0 transition-opacity group-active:opacity-20 rounded-full"></span>
-                        <Home size={16} /> Go back home
-                        <motion.span
-                            className="ml-2 text-xs text-white bg-black/30 px-2 py-1 rounded opacity-0 group-hover:opacity-100"
-                            initial={{ opacity: 0, y: -5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3, duration: 0.4 }}
-                        >
-                            Shortcut: H
-                        </motion.span>
-                    </Button>
-                </Link>
-                <Link href="/blogs">
-                    <Button variant="outline" className="relative overflow-hidden flex items-center gap-2 text-cyan-400 border-cyan-400 group">
-                        <span className="absolute inset-0 w-full h-full bg-cyan-200 opacity-0 transition-opacity group-active:opacity-10 rounded-full"></span>
-                        <BookOpen size={16} aria-hidden="true" /> Visit Blog
-                        <motion.span
-                            className="ml-2 text-xs text-cyan-200 bg-cyan-800/30 px-2 py-1 rounded opacity-0 group-hover:opacity-100"
-                            initial={{ opacity: 0, y: -5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4, duration: 0.4 }}
-                        >
-                            Shortcut: B
-                        </motion.span>
-                    </Button>
-                </Link>
-                <Link href="/projects">
-                    <Button variant="outline" className="relative overflow-hidden flex items-center gap-2 text-pink-400 border-pink-400 group">
-                        <span className="absolute inset-0 w-full h-full bg-pink-200 opacity-0 transition-opacity group-active:opacity-10 rounded-full"></span>
-                        <Rocket size={16} aria-hidden="true" /> View Projects
-                        <motion.span
-                            className="ml-2 text-xs text-pink-200 bg-pink-800/30 px-2 py-1 rounded opacity-0 group-hover:opacity-100"
-                            initial={{ opacity: 0, y: -5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5, duration: 0.4 }}
-                        >
-                            Shortcut: P
-                        </motion.span>
-                    </Button>
-                </Link>
-            </motion.div>
-
-            <motion.p
-                className="mt-8 text-xs text-gray-500"
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 0.5 }}
-            >
-                Tip: Press <code>H</code> for Home, <code>B</code> for Blog, <code>P</code> for Projects
-            </motion.p>
-        </motion.section>
+                <div aria-hidden className="tm-card overflow-hidden">
+                    <div className="flex items-center gap-2 border-b border-tm-line px-4 py-3 text-xs text-tm-dim">
+                        <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                        <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                        <i className="h-2.5 w-2.5 rounded-full bg-[#2a3530]" />
+                        <span className="ml-2">zsh</span>
+                    </div>
+                    <pre className="overflow-x-auto p-5 text-[13px] leading-[1.85]">
+                        <span className="text-tm-dim">$</span> curl -I {host}/this-page{"\n"}
+                        HTTP/2 <span className="text-tm-red">404</span>{"\n"}
+                        content-type: text/html{"\n\n"}
+                        <span className="text-tm-dim">$</span> ls ~{"\n"}
+                        <span className="text-tm-green">work/   blog/   uses/   contact/</span>{"\n\n"}
+                        <span className="text-tm-dim">$</span> fortune{"\n"}
+                        <span className="text-tm-amber">&quot;It&apos;s not a bug, it&apos;s an undocumented page.&quot;</span>{"\n\n"}
+                        <span className="text-tm-dim">$</span> <span className="tm-cursor h-3.5" />
+                    </pre>
+                </div>
+            </section>
+        </PageShell>
     );
 }

@@ -1,70 +1,96 @@
-"use client"
-import { Blog } from '@/lib/types'
-import { useEffect } from 'react'
-import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, Clock, Tag } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import Link from 'next/link';
+import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import Image from 'next/image';
+import { Blog } from '@/lib/types';
+import Breadcrumb from './site/Breadcrumb';
+import ShotPlaceholder from './site/ShotPlaceholder';
+import ReadingProgress from './ReadingProgress';
+import { blogCover, blogDate, blogHeadings, blogReadTime, slugify } from '@/lib/blog';
 
 type Props = {
-    blog: Blog | null | undefined
-    onBack: () => void
+    blog: Blog
+    authorName: string
+    prevBlog: Blog | null
+    nextBlog: Blog | null
 }
 
-const BlogDetail = ({ blog, onBack }: Props) => {
-    // Scroll to top on mount
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
+const textOf = (children: React.ReactNode): string =>
+    Array.isArray(children) ? children.map(textOf).join("") : typeof children === "string" || typeof children === "number" ? String(children) : "";
 
-    if (!blog) return null;
+// Give ## headings ids so the table of contents can link to them
+const markdownComponents: Components = {
+    h2: ({ children }) => <h2 id={slugify(textOf(children))}>{children}</h2>,
+};
+
+const BlogDetail = ({ blog, authorName, prevBlog, nextBlog }: Props) => {
+    const headings = blogHeadings(blog.content);
+    const initials = authorName.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+    const readTime = blogReadTime(blog);
 
     return (
-        <div className="pt-32 pb-20 px-4 max-w-4xl mx-auto min-h-screen">
-            {/* Nav Back */}
-            <button onClick={onBack} aria-label="Back to blog posts" className="flex items-center gap-2 text-slate-500 hover:text-rose-500 transition-colors mb-8 group cursor-pointer">
-                <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-                <span className="text-sm font-bold uppercase tracking-wider">Back to Thoughts</span>
-            </button>
+        <article>
+            <ReadingProgress />
+            <Breadcrumb segments={[{ label: "blog", href: "/blogs" }, { label: blog.slug || blog.id }]} />
 
-            <motion.article initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-                <header className="mb-10 text-center">
-                    <div className="flex justify-center gap-4 mb-6 text-sm text-slate-500 dark:text-slate-400 font-medium">
-                        <span className="flex items-center gap-1">
-                            <Calendar size={14} />
-                            {blog.publishedAt
-                                ? new Date(blog.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-                                : (blog as unknown as Record<string, string>)['date'] ?? ''}
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <Clock size={14} />
-                            {blog.readingTime
-                                ? `${blog.readingTime} min read`
-                                : (blog as unknown as Record<string, string>)['readTime'] ?? ''}
-                        </span>
-                        <span className="flex items-center gap-1"><Tag size={14} /> {blog.category}</span>
-                    </div>
-                    <h1 className="text-4xl md:text-6xl font-bold text-slate-900 dark:text-white mb-8 leading-tight">{blog.title}</h1>
-                    <div className="rounded-2xl relative h-[300px] md:h-[400px] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
-                        {blog.image ? (
-                            <Image src={blog.image} alt={blog.title} fill sizes="(max-width: 768px) 100vw, 896px" className="object-cover" />
-                        ) : (
-                            <div className="w-full h-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-                                <span className="text-slate-400">No Image</span>
-                            </div>
-                        )}
-                    </div>
-                </header>
+            <header className="mx-auto max-w-[820px] px-5 pb-8 pt-10 md:px-0">
+                <p className="text-sm text-tm-dim">
+                    <time dateTime={blogDate(blog)}>{blogDate(blog)}</time>
+                    {blog.category && <> · <span className="text-tm-amber">[{blog.category.toLowerCase()}]</span></>}
+                    {readTime && <> · {readTime} read</>}
+                </p>
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-tm-white md:text-6xl">{blog.title}</h1>
+                <div className="mt-6 flex items-center gap-3.5 leading-relaxed">
+                    <span aria-hidden className="grid h-12 w-12 place-items-center rounded-lg border border-tm-green font-bold text-tm-green">{initials}</span>
+                    <span>
+                        <span className="block font-bold text-tm-white">{authorName}</span>
+                        <span className="block text-sm text-tm-dim">Full stack developer</span>
+                    </span>
+                </div>
+            </header>
 
-                <div className="prose prose-slate dark:prose-invert max-w-none text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {blog.content || "No content available for this blog post."}
+            {blogCover(blog) && (
+                <div className="mx-auto max-w-[1000px] px-5 md:px-0">
+                    <ShotPlaceholder src={blogCover(blog)} alt="" sizes="(max-width: 1000px) 100vw, 1000px" priority className="aspect-[5/2] rounded-lg" />
+                </div>
+            )}
+
+            <div className={`mx-auto mt-14 grid gap-12 px-5 ${headings.length > 1 ? "max-w-[1100px] md:px-8 lg:grid-cols-[200px_1fr]" : "max-w-[820px] md:px-0"}`}>
+                {headings.length > 1 && (
+                    <nav aria-label="Contents" className="hidden h-fit border-l border-tm-line pl-4 text-[13px] leading-[2.2] lg:sticky lg:top-24 lg:block">
+                        <p className="mb-2 text-tm-dim">{"// contents"}</p>
+                        <ol>
+                            {headings.map((h) => (
+                                <li key={h.id}><a href={`#${h.id}`} className="hover:text-tm-green">{h.text}</a></li>
+                            ))}
+                        </ol>
+                    </nav>
+                )}
+                <div className="tm-md min-w-0">
+                    {blog.excerpt && <p className="text-xl leading-relaxed text-tm-white">{blog.excerpt}</p>}
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {blog.content || "_This post has no content yet._"}
                     </ReactMarkdown>
                 </div>
-            </motion.article>
-        </div>
-    )
+            </div>
+
+            {(prevBlog || nextBlog) && (
+                <nav aria-label="More posts" className="mx-auto mt-16 grid max-w-[820px] gap-4 px-5 sm:grid-cols-2 md:px-0">
+                    {prevBlog ? (
+                        <Link href={`/blogs/${prevBlog.id}`} className="tm-card p-5">
+                            <span className="text-tm-dim">← prev</span>
+                            <span className="mt-2 block font-display text-lg font-bold text-tm-white">{prevBlog.title}</span>
+                        </Link>
+                    ) : <span />}
+                    {nextBlog && (
+                        <Link href={`/blogs/${nextBlog.id}`} className="tm-card p-5 text-right">
+                            <span className="text-tm-dim">next →</span>
+                            <span className="mt-2 block font-display text-lg font-bold text-tm-white">{nextBlog.title}</span>
+                        </Link>
+                    )}
+                </nav>
+            )}
+        </article>
+    );
 }
 
 export default BlogDetail

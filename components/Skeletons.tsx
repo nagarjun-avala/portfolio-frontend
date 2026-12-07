@@ -1,42 +1,38 @@
-import { Skeleton } from "@/components/ui/skeleton";
+const Bar = ({ className = "" }: { className?: string }) => (
+  <div className={`animate-pulse rounded bg-tm-line ${className}`} />
+);
 
 export function HeroSkeleton() {
   return (
-    <section className="min-h-screen flex items-center justify-center pt-20">
-      <div className="container px-4 md:px-6">
-        <div className="flex flex-col items-center space-y-4 text-center">
-          <Skeleton className="h-8 w-32 rounded-full" />
-          <Skeleton className="h-12 w-3/4 sm:text-5xl md:text-6xl lg:text-7xl" />
-          <Skeleton className="h-4 w-2/3 md:w-1/2" />
-          <div className="space-x-4 flex">
-            <Skeleton className="h-10 w-32 rounded-md" />
-            <Skeleton className="h-10 w-32 rounded-md" />
-          </div>
+    <section aria-busy="true" aria-label="Loading" className="tm-container grid gap-12 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr]">
+      <div className="space-y-5">
+        <p className="tm-prompt">~ whoami</p>
+        <Bar className="h-16 w-4/5" />
+        <Bar className="h-16 w-3/5" />
+        <Bar className="h-4 w-full max-w-xl" />
+        <Bar className="h-4 w-2/3 max-w-md" />
+        <div className="flex gap-3 pt-3">
+          <Bar className="h-12 w-40" />
+          <Bar className="h-12 w-40" />
         </div>
       </div>
+      <div className="tm-card h-72 animate-pulse" />
     </section>
   );
 }
 
 export function SectionSkeleton() {
   return (
-    <section className="py-24">
-      <div className="container px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-          <Skeleton className="h-8 w-48 rounded-md" />
-          <Skeleton className="h-4 w-64 rounded-md" />
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="flex flex-col space-y-3">
-              <Skeleton className="h-[250px] w-full rounded-xl" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            </div>
-          ))}
-        </div>
+    <section aria-busy="true" aria-label="Loading" className="tm-container py-12">
+      <Bar className="mb-8 h-9 w-48" />
+      <div className="grid gap-6 md:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="tm-card space-y-4 p-7">
+            <Bar className="h-48 w-full" />
+            <Bar className="h-6 w-1/2" />
+            <Bar className="h-4 w-3/4" />
+          </div>
+        ))}
       </div>
     </section>
   );
