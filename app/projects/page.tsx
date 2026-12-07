@@ -3,6 +3,7 @@ import { Project } from '@/lib/types';
 import { MOCK_DATA } from '@/lib/data';
 import Navbar from '@/components/Navbar';
 import ProjectsListingClient from './ProjectsListingClient';
+import { getServerApiBase } from '@/lib/config';
 
 export const metadata: Metadata = {
     title: 'Projects | Nagarjun Avala',
@@ -15,10 +16,7 @@ export const metadata: Metadata = {
 
 async function getAllProjects(): Promise<Project[]> {
     try {
-        let apiUri = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api';
-        if (apiUri.startsWith('/')) {
-            apiUri = 'http://localhost:5000/api';
-        }
+        const apiUri = getServerApiBase();
         const res = await fetch(`${apiUri}/portfolio`, {
             next: { revalidate: 300 },
         });

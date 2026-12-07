@@ -15,6 +15,7 @@ import { MOCK_DATA, PortfolioDataTypes } from '@/lib/data';
 import { Metadata } from 'next';
 import { HeroSkeleton, SectionSkeleton } from '@/components/Skeletons';
 import { unstable_cache } from 'next/cache';
+import { getServerApiBase } from '@/lib/config';
 
 // ---------------------------------------------------------------------------
 // getData() wrapped in unstable_cache:
@@ -29,11 +30,7 @@ const getData = unstable_cache(
     let fetchedData: any = null;
 
     try {
-      let apiUri = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
-
-      if (apiUri.startsWith('/')) {
-        apiUri = "http://localhost:5000/api";
-      }
+      const apiUri = getServerApiBase();
 
       const res = await fetch(`${apiUri}/portfolio`, {
         method: 'GET',

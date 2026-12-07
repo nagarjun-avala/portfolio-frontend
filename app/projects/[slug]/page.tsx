@@ -3,14 +3,12 @@ import { Project } from '@/lib/types';
 import Navbar from '@/components/Navbar';
 import { Metadata } from 'next';
 import ProjectDetailWrapper from './ProjectDetailWrapper';
+import { getServerApiBase } from '@/lib/config';
 
 // Fetch Project Data
 async function getProject(slug: string): Promise<Project | null> {
     try {
-        let apiUri = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
-        if (apiUri.startsWith('/')) {
-            apiUri = "http://localhost:5000/api";
-        }
+        const apiUri = getServerApiBase();
         const res = await fetch(`${apiUri}/portfolio/projects/${slug}`, {
             next: { revalidate: 60 }
         });
@@ -67,9 +65,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     // Usually handled by passing an array, but here we'll fetch full profile to establish siblings
     let allProjects = MOCK_DATA.projects;
     try {
-        let apiUri = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
-        if (apiUri.startsWith('/')) apiUri = "http://localhost:5000/api";
-        const profileRes = await fetch(`${apiUri}/portfolio/profile`, { next: { revalidate: 60 } });
+        // The backend has no /portfolio/profile route; /portfolio returns all projects.
+        const profileRes = await fetch(`${getServerApiBase()}/portfolio`, { next: { revalidate: 300 } });
         if (profileRes.ok) {
             const profileJson = await profileRes.json();
             if (profileJson.success && profileJson.data?.projects?.length > 0) {
