@@ -1,0 +1,43 @@
+import { Blog } from './types';
+
+/** Date of a post as YYYY-MM-DD, from whichever field the API provides. */
+export function blogDate(blog: Blog): string {
+    const raw = blog.publishedAt ?? blog.date;
+    if (!raw) return "";
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    return d.toISOString().slice(0, 10);
+}
+
+/** Reading time as "5 min", from either readingTime (number) or readTime (text). */
+export function blogReadTime(blog: Blog): string {
+    if (blog.readingTime) return `${blog.readingTime} min`;
+    const legacy = blog.readTime;
+    return legacy ? legacy.replace(/\s*read$/i, "") : "";
+}
+
+/** Cover image from whichever field the API provides. */
+export function blogCover(blog: Blog): string | undefined {
+    return blog.coverImage || blog.image || undefined;
+}
+
+/** Turns heading text into a URL fragment. */
+export function slugify(text: string): string {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-");
+}
+
+/** The ## headings of a markdown post, for the table of contents. */
+export function blogHeadings(content?: string): { id: string; text: string }[] {
+    if (!content) return [];
+    return content
+        .split("\n")
+        .filter((line) => /^##\s+/.test(line))
+        .map((line) => {
+            const text = line.replace(/^##\s+/, "").replace(/[*_`]/g, "").trim();
+            return { id: slugify(text), text };
+        });
+}

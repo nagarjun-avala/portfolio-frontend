@@ -1,56 +1,43 @@
 import { Certification } from '@/lib/types'
-import { Award, ExternalLink } from 'lucide-react'
-import React from 'react'
-import { Badge } from './ui/badge'
-import { Button } from './ui/button'
+import SectionHeading from './site/SectionHeading';
 
 type Props = {
     certifications: Certification[]
 }
 
+const monthOf = (date?: string | Date) => {
+    if (!date) return "";
+    const d = new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
 const CertificationsSection = ({ certifications }: Props) => {
     if (!certifications || certifications.length === 0) return null;
     return (
-        <section id="certifications" className="py-20 px-4 max-w-7xl mx-auto border-t border-slate-200 dark:border-slate-800">
-            <h2 aria-label="Certifications and Achievements" className="mb-10 text-sm uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">// Certs & Achievements</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {certifications.map((cert) => (
-                    <div key={cert.id} className="flex flex-col gap-4 p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/30 dark:bg-slate-900/30">
-                        <div className="flex items-start gap-4">
-                            <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 shrink-0">
-                                <Award size={20} />
+        <section id="certifications" aria-labelledby="certs-title">
+            <SectionHeading id="certs-title" title="Certs" comment="gpg --verify" />
+            <ul className="space-y-4">
+                {certifications.map((cert) => {
+                    const url = cert.credentialURL || cert.verificationLink;
+                    return (
+                        <li key={cert.id} className="tm-card p-5">
+                            <div className="flex justify-between gap-4 text-xs text-tm-dim">
+                                <span>{cert.organization}{cert.issueDate ? ` · ${monthOf(cert.issueDate)}` : ""}</span>
+                                {url && <span className="text-tm-green">✔ verified</span>}
                             </div>
-                            <div>
-                                <h4 className="font-bold text-slate-900 dark:text-white text-sm leading-tight mb-1">{cert.name || cert.title}</h4>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">{cert.organization || cert.issuer}</p>
-                                <div className="flex flex-wrap gap-2 mt-2">
-                                    {cert.category && <Badge variant="secondary" className="text-[10px] h-5 px-2">{cert.category}</Badge>}
-                                    {cert.issueDate && (
-                                        <span className="text-[10px] text-slate-400 flex items-center">
-                                            {new Date(cert.issueDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        {(cert.credentialID || cert.credentialURL) && (
-                            <div className="pt-4 mt-auto border-t border-slate-200/50 dark:border-slate-700/50">
-                                {cert.credentialID && (
-                                    <p className="text-[10px] text-slate-400 font-mono mb-2">ID: {cert.credentialID}</p>
-                                )}
-                                {cert.credentialURL && (
-                                    <Button variant="outline" size="sm" className="w-full h-8 text-xs" asChild>
-                                        <a href={cert.credentialURL} target="_blank" rel="noopener noreferrer">
-                                            View Credential <ExternalLink size={12} className="ml-2" />
-                                        </a>
-                                    </Button>
+                            <h3 className="mt-2.5 font-display text-xl font-bold text-tm-white">{cert.name}</h3>
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                                {cert.credentialID && <span className="text-tm-dim">id: {cert.credentialID}</span>}
+                                {url && (
+                                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-tm-green hover:underline">
+                                        view credential ↗
+                                    </a>
                                 )}
                             </div>
-                        )}
-                    </div>
-                ))}
-            </div>
+                        </li>
+                    );
+                })}
+            </ul>
         </section>
     );
 }

@@ -1,165 +1,140 @@
-"use client"
-import { Project } from '@/lib/types'
-import { motion } from 'framer-motion';
+import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from './ui/button'
-import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react'
-import { Badge } from './ui/badge'
-import { useEffect } from 'react';
+import { Project } from '@/lib/types';
+import Breadcrumb from './site/Breadcrumb';
+import ShotPlaceholder from './site/ShotPlaceholder';
 
 type Props = {
-    project: Project | null | undefined
-    onBack: () => void
-    onNavigate: (slug: string) => void
+    project: Project
     prevProject: Project | null
     nextProject: Project | null
 }
 
-const ProjectDetail = ({ project, onBack, onNavigate, prevProject, nextProject }: Props) => {
-    // Scroll to top on mount
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
+const statusText = (project: Project) => {
+    if (project.status === 'IN_PROGRESS') return { text: '◌ in progress', className: 'text-tm-amber' };
+    if (project.status === 'ARCHIVED') return { text: '◌ archived', className: 'text-tm-dim' };
+    return { text: project.liveLink ? '● live' : '● shipped', className: 'text-tm-green' };
+};
 
-    if (!project) return null;
+const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
+    const status = statusText(project);
+    const meta: [string, string | undefined][] = [
+        ['client', project.client],
+        ['role', project.role],
+        ['year', project.year],
+        ['category', project.cat?.toLowerCase()],
+    ];
 
     return (
-        <div className="pt-32 pb-20 px-4 max-w-7xl mx-auto">
-            {/* Nav Back */}
-            <button onClick={onBack} aria-label="Back to all projects" className="flex items-center gap-2 text-slate-500 hover:text-rose-500 transition-colors mb-8 group cursor-pointer">
-                <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-                <span className="text-sm font-bold uppercase tracking-wider">Back to Work</span>
-            </button>
+        <article>
+            <Breadcrumb segments={[{ label: "work", href: "/projects" }, { label: project.slug }]} />
 
-            {/* Header */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-                    <div>
-                        <Badge variant="secondary" className="mb-4">{project.cat}</Badge>
-                        <h1 className="text-5xl md:text-7xl font-bold text-slate-900 dark:text-white">{project.title}</h1>
-                    </div>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        {project.liveLink && (
-                            <Button size="lg" className="rounded-full gap-2" asChild>
-                                <a href={project.liveLink} target="_blank" rel="noopener noreferrer">
-                                    Visit Live Site <ExternalLink size={18} />
-                                </a>
-                            </Button>
-                        )}
-                        {project.githubUrl && (
-                            <Button size="lg" variant="outline" className="rounded-full gap-2 border-slate-300 dark:border-slate-700" asChild>
-                                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                                    <Github size={18} /> Source Code
-                                </a>
-                            </Button>
-                        )}
-                    </div>
+            <header className="tm-container grid items-end gap-10 pb-9 pt-10 lg:grid-cols-[1.4fr_1fr]">
+                <div>
+                    <p className="tm-prompt mb-4">{project.slug} git:(<span className="text-tm-amber">main</span>) cat README.md</p>
+                    <h1 className="tm-h1">{project.title}</h1>
+                    <p className="mt-6 leading-relaxed md:text-[17px]">{project.desc}</p>
                 </div>
-
-                {/* Hero Image */}
-                <div className="rounded-2xl relative overflow-hidden aspect-video border border-slate-200 dark:border-slate-800 shadow-2xl bg-slate-100 dark:bg-slate-900">
-                    {project.img ? (
-                        <Image src={project.img} alt={project.title} fill sizes="100vw" className="object-cover" />
-                    ) : (
-                        <div className="flex items-center justify-center h-full">
-                            <span className="text-slate-400 font-medium tracking-wider uppercase text-sm">Project Showcase</span>
+                <dl className="tm-card grid grid-cols-[100px_1fr] gap-y-3 p-5 md:p-6">
+                    {meta.filter(([, value]) => value).map(([key, value]) => (
+                        <div key={key} className="contents">
+                            <dt className="text-tm-dim">{key}</dt>
+                            <dd className="text-tm-white">{value}</dd>
                         </div>
-                    )}
-                </div>
-            </motion.div>
+                    ))}
+                    <dt className="text-tm-dim">status</dt>
+                    <dd className={status.className}>{status.text}</dd>
+                </dl>
+            </header>
 
-            {/* Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
+            <div className="tm-container">
+                <ShotPlaceholder src={project.img} alt={`Screenshot of ${project.title}`} sizes="100vw" priority className="aspect-video rounded-lg" />
+            </div>
 
-                {/* Sidebar / Metadata */}
-                <div className="lg:col-span-1 space-y-8">
-                    <div>
-                        <h4 className="text-sm font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Client</h4>
-                        <p className="text-xl text-slate-900 dark:text-white font-medium">{project.client || "Confidential"}</p>
-                    </div>
-                    <div>
-                        <h4 className="text-sm font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Role</h4>
-                        <p className="text-xl text-slate-900 dark:text-white font-medium">{project.role || "Developer"}</p>
-                    </div>
-                    <div>
-                        <h4 className="text-sm font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Year</h4>
-                        <p className="text-xl text-slate-900 dark:text-white font-medium">{project.year || "2023"}</p>
-                    </div>
-                    <div>
-                        <h4 className="text-sm font-bold uppercase text-slate-500 dark:text-slate-400 mb-3">Tech Stack</h4>
-                        <div className="flex flex-wrap gap-2">
-                            {project.tags.map(tag => (
-                                <Badge key={tag} variant="outline" className="py-1 px-3 text-sm">{tag}</Badge>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Main Content */}
-                <div className="lg:col-span-2 space-y-12">
-                    <section>
-                        <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Overview</h3>
-                        <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                            {project.desc}
-                        </p>
-                    </section>
-
+            <div className="tm-container grid gap-12 py-16 lg:grid-cols-[1fr_340px] lg:gap-14">
+                <div className="space-y-10">
                     {project.challenge && (
                         <section>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">The Challenge</h3>
-                            <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                                {project.challenge}
-                            </p>
+                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>The challenge</h2>
+                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.challenge}</p>
                         </section>
                     )}
-
                     {project.solution && (
                         <section>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">The Solution</h3>
-                            <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                                {project.solution}
-                            </p>
+                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>The solution</h2>
+                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.solution}</p>
                         </section>
                     )}
-
-                    {/* Gallery */}
-                    {project.gallery && project.gallery.length > 0 && (
+                    {!project.challenge && !project.solution && (
                         <section>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Gallery</h3>
-                            <div className="grid grid-cols-1 gap-6">
-                                {project.gallery.map((img, i) => (
-                                    <div key={i} className="rounded-xl relative aspect-video overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                                        {img && (
-                                            <Image src={img} alt={`Gallery ${i + 1}`} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
-                                        )}
+                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>Overview</h2>
+                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.desc}</p>
+                        </section>
+                    )}
+                    {project.gallery && project.gallery.filter(Boolean).length > 0 && (
+                        <section>
+                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>Gallery</h2>
+                            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                                {project.gallery.filter(Boolean).map((img, i) => (
+                                    <div key={img} className="tm-shot relative aspect-video">
+                                        <Image src={img} alt={`${project.title} screenshot ${i + 1}`} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
                                     </div>
                                 ))}
                             </div>
                         </section>
                     )}
                 </div>
+
+                <aside className="tm-card h-fit p-6">
+                    <h2 className="mb-3.5 text-sm text-tm-dim">{"// stack"}</h2>
+                    <ul className="flex flex-wrap gap-2">
+                        {project.tags.map((tag) => (
+                            <li key={tag} className="tm-tag">{tag.toLowerCase()}</li>
+                        ))}
+                    </ul>
+                    {(project.liveLink || project.githubUrl) && (
+                        <>
+                            <h2 className="mb-3 mt-7 text-sm text-tm-dim">{"// links"}</h2>
+                            <div className="flex flex-col gap-2.5">
+                                {project.liveLink && (
+                                    <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="tm-btn-outline">$ open --live ↗</a>
+                                )}
+                                {project.githubUrl && (
+                                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="tm-btn-ghost">$ git clone ↗</a>
+                                )}
+                            </div>
+                        </>
+                    )}
+                </aside>
             </div>
 
-            {/* Next Project Nav */}
-            <div className="mt-32 pt-12 border-t border-slate-200 dark:border-slate-800 flex justify-between">
-                {prevProject ? (
-                    <Button variant="ghost" size="lg" className="text-xl gap-4 hover:bg-transparent hover:text-rose-500" onClick={() => onNavigate(prevProject.slug)}>
-                        <ArrowLeft /> Previous Project
-                    </Button>
-                ) : (
-                    <div />
-                )}
-                {nextProject ? (
-                    <Button variant="ghost" size="lg" className="text-xl gap-4 hover:bg-transparent hover:text-rose-500" onClick={() => onNavigate(nextProject.slug)}>
-                        Next Project <ArrowRight />
-                    </Button>
-                ) : (
-                    <Button variant="ghost" size="lg" className="text-xl gap-4 hover:bg-transparent hover:text-rose-500" onClick={onBack}>
-                        Back to Work <ArrowRight />
-                    </Button>
-                )}
-            </div>
-        </div>
+            <nav aria-label="More projects" className="tm-container">
+                <div className="grid overflow-hidden rounded-lg border border-tm-line sm:grid-cols-2">
+                    {prevProject ? (
+                        <Link href={`/projects/${prevProject.slug}`} className="flex flex-col gap-2 p-6 hover:bg-tm-panel">
+                            <span className="text-tm-dim">← cd ../prev</span>
+                            <span className="font-display text-xl font-bold text-tm-white">{prevProject.title}</span>
+                        </Link>
+                    ) : (
+                        <Link href="/projects" className="flex flex-col gap-2 p-6 hover:bg-tm-panel">
+                            <span className="text-tm-dim">← cd ..</span>
+                            <span className="font-display text-xl font-bold text-tm-white">All projects</span>
+                        </Link>
+                    )}
+                    {nextProject ? (
+                        <Link href={`/projects/${nextProject.slug}`} className="flex flex-col gap-2 border-t border-tm-line p-6 text-right hover:bg-tm-panel sm:border-l sm:border-t-0">
+                            <span className="text-tm-dim">cd ../next →</span>
+                            <span className="font-display text-xl font-bold text-tm-white">{nextProject.title}</span>
+                        </Link>
+                    ) : (
+                        <Link href="/projects" className="flex flex-col gap-2 border-t border-tm-line p-6 text-right hover:bg-tm-panel sm:border-l sm:border-t-0">
+                            <span className="text-tm-dim">cd .. →</span>
+                            <span className="font-display text-xl font-bold text-tm-white">All projects</span>
+                        </Link>
+                    )}
+                </div>
+            </nav>
+        </article>
     );
 }
 
