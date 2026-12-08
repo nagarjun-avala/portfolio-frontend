@@ -1,159 +1,94 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
-import { useTheme } from "next-themes";
-import {
-  FolderDot,
-  Home,
-  Laptop,
-  Moon,
-  PenTool,
-  Search,
-  Sun,
-  GraduationCap,
-  Award,
-  Wrench,
-  Phone,
-} from "lucide-react";
+import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/site/SiteNav";
+
+const PAGES = [
+  { label: "Home", href: "/", cmd: "cd ~" },
+  { label: "Projects", href: "/projects", cmd: "ls ./work" },
+  { label: "Blog", href: "/blogs", cmd: "cd /blog" },
+  { label: "Uses", href: "/uses", cmd: "neofetch" },
+  { label: "Contact", href: "/contact", cmd: "./contact.sh" },
+];
+
+const SECTIONS = [
+  { label: "About", href: "/#about" },
+  { label: "Stack", href: "/#stack" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Certifications", href: "/#certifications" },
+  { label: "Education", href: "/#education" },
+];
+
+const itemClass =
+  "flex cursor-pointer select-none items-center justify-between rounded px-3 py-2.5 text-sm text-tm-fg outline-none aria-selected:bg-tm-green/10 aria-selected:text-tm-green";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
-  const { setTheme } = useTheme();
+  const router = useRouter();
 
-  // Toggle the menu when ⌘K is pressed
+  // ⌘K / Ctrl+K toggles; the nav's ⌘K button sends an event
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setOpen((open) => !open);
+        setOpen((o) => !o);
       }
-      if (e.key === "Escape") {
-        setOpen(false);
-      }
+      if (e.key === "Escape") setOpen(false);
     };
-
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
+    const onOpen = () => setOpen(true);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpen);
+    };
   }, []);
 
-  const runCommand = (command: () => unknown) => {
+  const go = (href: string) => {
     setOpen(false);
-    command();
+    router.push(href);
   };
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh] sm:pt-[25vh]">
-      {/* Overlay */}
-      <div 
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity" 
-        onClick={() => setOpen(false)}
-      />
+    <div className="fixed inset-0 z-[70] flex items-start justify-center px-4 pt-[18vh]">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
 
-      {/* Dialog */}
-      <div role="dialog" aria-modal="true" aria-label="Command palette" className="relative z-50 w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950 sm:w-[600px]">
-        <Command
-          className="flex h-full w-full flex-col bg-transparent"
-          shouldFilter={true}
-        >
-          <div className="flex items-center border-b border-slate-200 px-3 dark:border-slate-800">
-            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+      <div role="dialog" aria-modal="true" aria-label="Command palette" className="tm-card relative w-full max-w-xl overflow-hidden font-mono shadow-2xl">
+        <Command className="flex flex-col" loop>
+          <div className="flex items-center gap-2 border-b border-tm-line px-4">
+            <span aria-hidden className="text-tm-green">➜</span>
             <Command.Input
-              className="flex h-12 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-50"
+              className="h-13 w-full bg-transparent py-4 text-sm text-tm-white outline-none placeholder:text-tm-dim"
               placeholder="Type a command or search..."
               autoFocus
             />
+            <kbd className="rounded border border-tm-line px-1.5 py-0.5 text-[11px] text-tm-dim">esc</kbd>
           </div>
-          <Command.List className="max-h-[300px] overflow-y-auto overflow-x-hidden p-2">
-            <Command.Empty className="py-6 text-center text-sm text-slate-500">
-              No results found.
-            </Command.Empty>
-            
-            <Command.Group heading="Navigation" className="text-xs font-medium text-slate-500 dark:text-slate-400 **:[[cmdk-item]]:mt-1">
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50 data-disabled:pointer-events-none data-disabled:opacity-50"
-                onSelect={() => runCommand(() => window.location.href = '/')}
-              >
-                <Home className="mr-2 h-4 w-4" />
-                Home
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/#work')}
-              >
-                <FolderDot className="mr-2 h-4 w-4" />
-                Projects
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/#timeline')}
-              >
-                <Laptop className="mr-2 h-4 w-4" />
-                Experience
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/#education')}
-              >
-                <GraduationCap className="mr-2 h-4 w-4" />
-                Education
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/#certifications')}
-              >
-                <Award className="mr-2 h-4 w-4" />
-                Certifications
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/#blogs')}
-              >
-                <PenTool className="mr-2 h-4 w-4" />
-                Blog
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/uses')}
-              >
-                <Wrench className="mr-2 h-4 w-4" />
-                Uses / My Setup
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => window.location.href = '/contact')}
-              >
-                <Phone className="mr-2 h-4 w-4" />
-                Contact
-              </Command.Item>
+          <Command.List className="max-h-80 overflow-y-auto p-2">
+            <Command.Empty className="py-6 text-center text-sm text-tm-dim">command not found</Command.Empty>
+
+            <Command.Group heading="Pages" className="text-xs text-tm-dim [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
+              {PAGES.map((page) => (
+                <Command.Item key={page.href} value={`${page.label} ${page.cmd}`} className={itemClass} onSelect={() => go(page.href)}>
+                  <span>{page.label}</span>
+                  <span className="text-xs text-tm-dim">$ {page.cmd}</span>
+                </Command.Item>
+              ))}
             </Command.Group>
 
-            <Command.Separator className="my-2 h-px bg-slate-200 dark:bg-slate-800" />
+            <Command.Separator className="my-2 h-px bg-tm-line" />
 
-            <Command.Group heading="Theme" className="text-xs font-medium text-slate-500 dark:text-slate-400 **:[[cmdk-item]]:mt-1">
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => setTheme("light"))}
-              >
-                <Sun className="mr-2 h-4 w-4" />
-                Light
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => setTheme("dark"))}
-              >
-                <Moon className="mr-2 h-4 w-4" />
-                Dark
-              </Command.Item>
-              <Command.Item
-                className="relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none aria-selected:bg-slate-100 aria-selected:text-slate-900 dark:text-slate-50 dark:aria-selected:bg-slate-800 dark:aria-selected:text-slate-50"
-                onSelect={() => runCommand(() => setTheme("system"))}
-              >
-                <Laptop className="mr-2 h-4 w-4" />
-                System
-              </Command.Item>
+            <Command.Group heading="Sections" className="text-xs text-tm-dim [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2">
+              {SECTIONS.map((section) => (
+                <Command.Item key={section.href} value={section.label} className={itemClass} onSelect={() => go(section.href)}>
+                  <span>{section.label}</span>
+                  <span className="text-xs text-tm-dim">{section.href}</span>
+                </Command.Item>
+              ))}
             </Command.Group>
           </Command.List>
         </Command>

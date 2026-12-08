@@ -1,8 +1,9 @@
 import { MOCK_DATA } from '@/lib/data';
 import { Project } from '@/lib/types';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/site/PageShell';
+import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import ProjectDetailWrapper from './ProjectDetailWrapper';
+import ProjectDetail from '@/components/ProjectDetail';
 import { getServerApiBase } from '@/lib/config';
 
 // Fetch Project Data
@@ -50,16 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     // Fallback to MOCK_DATA if API fails or project not found in API (for dev continuity if API is empty)
     const displayProject = project || MOCK_DATA.projects.find(p => p.slug === slug);
 
-    if (!displayProject) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
-                <div className="text-center">
-                    <h1 className="text-2xl font-bold mb-2">Project Not Found</h1>
-                    <p className="text-slate-500">The project you are looking for does not exist.</p>
-                </div>
-            </div>
-        );
-    }
+    if (!displayProject) notFound();
 
     // Determine Prev/Next project dynamically. 
     // Usually handled by passing an array, but here we'll fetch full profile to establish siblings
@@ -82,13 +74,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     const nextProject = index !== -1 && index < allProjects.length - 1 ? allProjects[index + 1] : null;
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-            <Navbar isDetailView={true} />
-            <ProjectDetailWrapper
-                project={displayProject}
-                prevProject={prevProject}
-                nextProject={nextProject}
-            />
-        </div>
+        <PageShell>
+            <ProjectDetail project={displayProject} prevProject={prevProject} nextProject={nextProject} />
+        </PageShell>
     );
 }

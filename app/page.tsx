@@ -1,4 +1,3 @@
-import { ContactAndFooter } from '@/components/ContactAndFooter';
 import { HeroSection } from '@/components/Hero';
 import AboutSection from '@/components/About';
 import ProjectsSection from '@/components/Projects';
@@ -7,8 +6,9 @@ import SkillsSection from '@/components/Skills';
 import EducationSection from '@/components/Education';
 import CertificationsSection from '@/components/Certifications';
 import BlogsSection from '@/components/Blogs';
-import Cursor from '@/components/Cursor';
-import Navbar from '@/components/Navbar';
+import Stats from '@/components/Stats';
+import HireCta from '@/components/HireCta';
+import PageShell from '@/components/site/PageShell';
 import { calculateTotalExperience, formatExperience } from '@/lib/utils';
 import { Suspense } from 'react';
 import { MOCK_DATA, PortfolioDataTypes } from '@/lib/data';
@@ -168,32 +168,51 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // ---------------------------------------------------------------------------
-// Above-fold: Hero + About — priority content, renders first
+// Headline numbers — derived from the data so they never go stale
+// ---------------------------------------------------------------------------
+function buildStats(data: PortfolioDataTypes) {
+  const technologies = new Set(data.techStack.flatMap((stack) => stack.items)).size;
+  const stats = [
+    { key: 'experience', value: data.about.experience.display, note: '● shipping' },
+    { key: 'projects', value: String(data.projects.length), note: '▲ in production' },
+    { key: 'technologies', value: String(technologies), note: '● in the stack' },
+    { key: 'certifications', value: String(data.certifications.length), note: '✔ verified' },
+  ];
+  return stats.filter((stat) => stat.value && stat.value !== '0');
+}
+
+// ---------------------------------------------------------------------------
+// Above-fold: Hero, stats and About — priority content, renders first
 // ---------------------------------------------------------------------------
 async function AboveFold() {
   const data = await getData();
   return (
     <>
-      <HeroSection data={data.hero} />
-      <AboutSection data={data.about} />
+      <HeroSection data={data.hero} resumeUrl={data.about.resumeUrl} />
+      <Stats stats={buildStats(data)} />
+      <AboutSection data={data.about} name={data.name} />
     </>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Below-fold: Skills → Contact — streams in after hero is painted
+// Below-fold: Projects → contact CTA — streams in after hero is painted
 // ---------------------------------------------------------------------------
 async function BelowFold() {
   const data = await getData();
   return (
     <>
-      <SkillsSection techStack={data.techStack} />
       <ProjectsSection projects={data.projects} />
-      <ExperienceSection experience={data.experience} totalExperience={data.about.experience.display} />
-      <EducationSection education={data.education} />
-      <CertificationsSection certifications={data.certifications} />
+      <SkillsSection techStack={data.techStack} />
+      <div className="tm-container grid gap-12 py-12 lg:grid-cols-[1.4fr_1fr]">
+        <ExperienceSection experience={data.experience} />
+        <div className="space-y-12">
+          <CertificationsSection certifications={data.certifications} />
+          <EducationSection education={data.education} />
+        </div>
+      </div>
       <BlogsSection blogs={data.blogs} />
-      <ContactAndFooter email={data.meta.email} phone={data.meta.phone} name={data.name} socials={data.socials} />
+      <HireCta />
     </>
   );
 }
@@ -203,27 +222,16 @@ async function BelowFold() {
 // ---------------------------------------------------------------------------
 export default function Home() {
   return (
-    <div className="min-h-screen selection:bg-rose-500/30 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      <Cursor />
-      <Navbar isDetailView={false} />
+    <PageShell>
+      {/* Priority: Hero + About — skeleton until above-fold is ready */}
+      <Suspense fallback={<HeroSkeleton />}>
+        <AboveFold />
+      </Suspense>
 
-      <main>
-        {/* Priority: Hero + About — skeleton until above-fold is ready */}
-        <Suspense fallback={<HeroSkeleton />}>
-          <AboveFold />
-        </Suspense>
-
-        {/* Deferred: rest of page streams in after hero is painted */}
-        <Suspense fallback={
-          <>
-            <SectionSkeleton />
-            <SectionSkeleton />
-            <SectionSkeleton />
-          </>
-        }>
-          <BelowFold />
-        </Suspense>
-      </main>
-    </div>
+      {/* Deferred: rest of page streams in after hero is painted */}
+      <Suspense fallback={<><SectionSkeleton /><SectionSkeleton /></>}>
+        <BelowFold />
+      </Suspense>
+    </PageShell>
   );
 }
