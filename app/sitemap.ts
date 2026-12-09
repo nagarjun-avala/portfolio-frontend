@@ -1,20 +1,11 @@
 import { MetadataRoute } from 'next';
-import { MOCK_DATA } from '@/lib/data';
-import { getServerApiBase, SITE_URL } from '@/lib/config';
+import { SITE_URL } from '@/lib/config';
+import { blogPath, getPortfolio } from '@/lib/portfolio';
 
+// Public items only (getPortfolio drops drafts and private items). If the API
+// is down the error propagates, and Next.js keeps serving the last sitemap.
 async function getPortfolioData() {
-    try {
-        const apiUri = getServerApiBase();
-        const res = await fetch(`${apiUri}/portfolio`, {
-            next: { revalidate: 3600 },
-        });
-        if (!res.ok) throw new Error('API error');
-        const json = await res.json();
-        if (json.success && json.data) return json.data;
-    } catch {
-        // fall through
-    }
-    return MOCK_DATA;
+    return (await getPortfolio()) ?? { blogs: [], projects: [] };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -55,8 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     const blogRoutes: MetadataRoute.Sitemap = (data.blogs ?? []).map(
-        (blog: { id: string; updatedAt?: string }) => ({
-            url: `${baseUrl}/blogs/${blog.id}`,
+        (blog: { id: string; slug: string; updatedAt?: string }) => ({
+            url: `${baseUrl}${blogPath(blog)}`,
             lastModified: blog.updatedAt ? new Date(blog.updatedAt) : new Date(),
             changeFrequency: 'monthly' as const,
             priority: 0.7,

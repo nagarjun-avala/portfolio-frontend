@@ -32,7 +32,7 @@ const ExperienceSection = ({ experience }: Props) => {
                                 <h3 className="font-bold text-tm-white">
                                     {exp.role} <span className="text-tm-dim">·</span> {exp.company}
                                 </h3>
-                                <p className="mt-1.5 leading-relaxed">{exp.desc}</p>
+                                <p className="mt-1.5 leading-relaxed">{exp.description}</p>
                             </div>
                         </li>
                     );

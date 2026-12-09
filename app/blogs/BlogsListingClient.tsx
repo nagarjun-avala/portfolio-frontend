@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Blog } from '@/lib/types';
 import ShotPlaceholder from '@/components/site/ShotPlaceholder';
-import { blogCover, blogDate, blogReadTime } from '@/lib/blog';
+import { blogCover, blogDate, blogReadTime, blogPath } from '@/lib/blog';
 
 type Props = {
     blogs: Blog[];
@@ -38,7 +38,7 @@ export default function BlogsListingClient({ blogs }: Props) {
     return (
         <div className="tm-container pb-12">
             {latest && (
-                <Link href={`/blogs/${latest.id}`} className="tm-card group mb-12 grid gap-8 p-4 md:grid-cols-2">
+                <Link href={blogPath(latest)} className="tm-card group mb-12 grid gap-8 p-4 md:grid-cols-2">
                     <ShotPlaceholder src={blogCover(latest)} alt="" className="aspect-video md:aspect-auto md:min-h-72" />
                     <div className="px-2 py-3">
                         <span className="rounded border border-tm-green px-2.5 py-1 text-xs text-tm-green">● latest</span>
@@ -77,7 +77,7 @@ export default function BlogsListingClient({ blogs }: Props) {
                 <ul>
                     {filtered.map((blog) => (
                         <li key={blog.id}>
-                            <Link href={`/blogs/${blog.id}`} className="group grid gap-1.5 border-b border-dashed border-tm-line py-6 md:grid-cols-[130px_190px_1fr_auto] md:gap-3">
+                            <Link href={blogPath(blog)} className="group grid gap-1.5 border-b border-dashed border-tm-line py-6 md:grid-cols-[130px_190px_1fr_auto] md:gap-3">
                                 <span className="text-tm-dim">{blogDate(blog)}</span>
                                 {blog.category ? <span className="text-tm-amber">[{blog.category.toLowerCase()}]</span> : <span />}
                                 <span>

@@ -5,7 +5,7 @@ import { Blog } from '@/lib/types';
 import Breadcrumb from './site/Breadcrumb';
 import ShotPlaceholder from './site/ShotPlaceholder';
 import ReadingProgress from './ReadingProgress';
-import { blogCover, blogDate, blogHeadings, blogReadTime, slugify } from '@/lib/blog';
+import { blogCover, blogDate, blogHeadings, blogReadTime, slugify, blogPath } from '@/lib/blog';
 
 type Props = {
     blog: Blog
@@ -76,13 +76,13 @@ const BlogDetail = ({ blog, authorName, prevBlog, nextBlog }: Props) => {
             {(prevBlog || nextBlog) && (
                 <nav aria-label="More posts" className="mx-auto mt-16 grid max-w-[820px] gap-4 px-5 sm:grid-cols-2 md:px-0">
                     {prevBlog ? (
-                        <Link href={`/blogs/${prevBlog.id}`} className="tm-card p-5">
+                        <Link href={blogPath(prevBlog)} className="tm-card p-5">
                             <span className="text-tm-dim">← prev</span>
                             <span className="mt-2 block font-display text-lg font-bold text-tm-white">{prevBlog.title}</span>
                         </Link>
                     ) : <span />}
                     {nextBlog && (
-                        <Link href={`/blogs/${nextBlog.id}`} className="tm-card p-5 text-right">
+                        <Link href={blogPath(nextBlog)} className="tm-card p-5 text-right">
                             <span className="text-tm-dim">next →</span>
                             <span className="mt-2 block font-display text-lg font-bold text-tm-white">{nextBlog.title}</span>
                         </Link>

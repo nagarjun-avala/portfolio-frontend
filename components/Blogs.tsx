@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Blog } from '@/lib/types';
 import SectionHeading from './site/SectionHeading';
-import { blogDate, blogReadTime } from '@/lib/blog';
+import { blogDate, blogReadTime, blogPath } from '@/lib/blog';
 
 type Props = {
     blogs: Blog[]
@@ -16,7 +16,7 @@ const BlogsSection = ({ blogs }: Props) => {
                 {blogs.slice(0, 3).map((blog) => (
                     <li key={blog.id}>
                         <Link
-                            href={`/blogs/${blog.id}`}
+                            href={blogPath(blog)}
                             className="group grid gap-1 border-b border-dashed border-tm-line py-4 md:grid-cols-[130px_190px_1fr_auto] md:gap-4"
                         >
                             <span className="text-tm-dim">{blogDate(blog)}</span>

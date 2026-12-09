@@ -61,8 +61,13 @@ web-developer-folio/
     Create a `.env.local` file in the root directory:
     ```env
     NEXT_PUBLIC_API_URL="http://localhost:5000/api"
+    NEXT_PUBLIC_SITE_URL="http://localhost:3000"
     ```
-    *Note: Ensure this points to your running backend server.*
+    *Note: Ensure this points to your running backend server.* On Vercel, set
+    `NEXT_PUBLIC_API_URL` to the backend's full `https://…/api` URL and
+    `NEXT_PUBLIC_SITE_URL` to the site's own URL. All content comes from the
+    API: if it can't be reached, already-rendered pages keep their last
+    version and new pages show an error, never sample content.
 
 ### Running the Application
 
