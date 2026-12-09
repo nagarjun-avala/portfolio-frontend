@@ -6,7 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Analytics } from "@vercel/analytics/react";
 import VisitorTracker from "@/components/VisitorTracker";
-import { SITE_URL } from "@/lib/config";
+import { getSiteSeo, siteMetadata, structuredData } from "@/lib/seo";
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -21,51 +21,24 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Nagarjun Avala | Portfolio",
-  description: "Full-stack developer and technical entrepreneur building scalable products.",
-};
+// Title, description, robots, verification and share defaults come from the
+// admin's SEO settings (lib/seo.ts), with built-in defaults if unavailable.
+export async function generateMetadata(): Promise<Metadata> {
+  return siteMetadata(await getSiteSeo());
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const jsonLd = structuredData(await getSiteSeo());
   return (
     <html lang="en" className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
       <head>
-        <meta
-          name="google-site-verification"
-          content="8P0bEplteluIGRQDHpdlco0PBnSGR1qOW-O0kY_4uRo"
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-             __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              "name": "Nagarjun Avala",
-              "url": `${SITE_URL}/`,
-              "jobTitle": "Full Stack Web Developer & DevOps Engineer",
-              "sameAs": [
-                "https://github.com/nagarjun-avala",
-                "https://www.linkedin.com/in/nagarjun-avala/"
-              ]
-            })
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-             __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "Nagarjun Avala | Portfolio",
-              "url": `${SITE_URL}/`
-            })
-          }}
-        />
+        {jsonLd.map((json, i) => (
+          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+        ))}
       </head>
       <body>
         <ThemeProvider

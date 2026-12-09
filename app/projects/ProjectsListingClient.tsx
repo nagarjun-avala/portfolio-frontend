@@ -13,7 +13,7 @@ export default function ProjectsListingClient({ projects }: Props) {
     const [category, setCategory] = useState<string | null>(null);
 
     const categories = useMemo(
-        () => Array.from(new Set(projects.map((p) => p.cat).filter(Boolean))),
+        () => Array.from(new Set(projects.map((p) => p.category).filter(Boolean))),
         [projects]
     );
 
@@ -23,9 +23,9 @@ export default function ProjectsListingClient({ projects }: Props) {
             const matchesSearch =
                 !q ||
                 p.title.toLowerCase().includes(q) ||
-                p.desc.toLowerCase().includes(q) ||
+                p.description.toLowerCase().includes(q) ||
                 p.tags.some((t) => t.toLowerCase().includes(q));
-            return matchesSearch && (!category || p.cat === category);
+            return matchesSearch && (!category || p.category === category);
         });
     }, [projects, search, category]);
 

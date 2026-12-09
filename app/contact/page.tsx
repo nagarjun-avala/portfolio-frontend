@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import PageShell from '@/components/site/PageShell';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import ContactForm from '@/components/ContactForm';
-import { MOCK_DATA } from '@/lib/data';
-import { getServerApiBase } from '@/lib/config';
+import { SITE_DEFAULTS } from '@/lib/data';
+import { getPortfolio } from '@/lib/portfolio';
 import { Social } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -20,31 +20,17 @@ type ContactData = {
 };
 
 async function getContactData(): Promise<ContactData> {
-    const fallback: ContactData = {
-        email: MOCK_DATA.meta.email,
-        phone: MOCK_DATA.meta.phone,
-        name: MOCK_DATA.name,
-        location: MOCK_DATA.about.location,
-        socials: MOCK_DATA.socials ?? [],
+    // Contact details fall back to the site defaults, so the page still works
+    // while the API is unreachable. The phone only shows when set in the admin.
+    const D = SITE_DEFAULTS;
+    const d = await getPortfolio().catch(() => null);
+    return {
+        email: d?.email || D.meta.email,
+        phone: d?.phone || undefined,
+        name: d?.name || D.name,
+        location: d?.about?.location || D.about.location,
+        socials: d?.socials?.length ? d.socials : D.socials,
     };
-    try {
-        const res = await fetch(`${getServerApiBase()}/portfolio`, { next: { revalidate: 300 } });
-        if (!res.ok) throw new Error('API error');
-        const json = await res.json();
-        if (json.success && json.data) {
-            const d = json.data;
-            return {
-                email: d.email || d.profile?.email || d.meta?.email || fallback.email,
-                phone: d.phone || d.profile?.phone || d.meta?.phone || fallback.phone,
-                name: d.name || fallback.name,
-                location: d.about?.location || fallback.location,
-                socials: d.socials || fallback.socials,
-            };
-        }
-    } catch {
-        // fall through to mock data
-    }
-    return fallback;
 }
 
 /** "https://github.com/nagarjun-avala" → "@nagarjun-avala"; LinkedIn keeps its /in/ path. */

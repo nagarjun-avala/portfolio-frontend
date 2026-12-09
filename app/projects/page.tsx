@@ -1,10 +1,9 @@
 import { Metadata } from 'next';
 import { Project } from '@/lib/types';
-import { MOCK_DATA } from '@/lib/data';
 import PageShell from '@/components/site/PageShell';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import ProjectsListingClient from './ProjectsListingClient';
-import { getServerApiBase } from '@/lib/config';
+import { getPortfolio } from '@/lib/portfolio';
 
 export const metadata: Metadata = {
     title: 'Projects | Nagarjun Avala',
@@ -16,20 +15,7 @@ export const metadata: Metadata = {
 };
 
 async function getAllProjects(): Promise<Project[]> {
-    try {
-        const apiUri = getServerApiBase();
-        const res = await fetch(`${apiUri}/portfolio`, {
-            next: { revalidate: 300 },
-        });
-        if (!res.ok) throw new Error('API error');
-        const json = await res.json();
-        if (json.success && json.data?.projects && json.data.projects.length > 0) {
-            return json.data.projects;
-        }
-    } catch {
-        // fall through to mock
-    }
-    return MOCK_DATA.projects;
+    return (await getPortfolio())?.projects ?? [];
 }
 
 export default async function ProjectsPage() {
