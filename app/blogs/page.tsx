@@ -1,10 +1,9 @@
 import { Metadata } from 'next';
 import { Blog } from '@/lib/types';
-import { MOCK_DATA } from '@/lib/data';
 import PageShell from '@/components/site/PageShell';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import BlogsListingClient from './BlogsListingClient';
-import { getServerApiBase } from '@/lib/config';
+import { getPortfolio } from '@/lib/portfolio';
 
 export const metadata: Metadata = {
     title: 'Blog | Nagarjun Avala',
@@ -16,20 +15,7 @@ export const metadata: Metadata = {
 };
 
 async function getAllBlogs(): Promise<Blog[]> {
-    try {
-        const apiUri = getServerApiBase();
-        const res = await fetch(`${apiUri}/portfolio`, {
-            next: { revalidate: 300 },
-        });
-        if (!res.ok) throw new Error('API error');
-        const json = await res.json();
-        if (json.success && json.data?.blogs && json.data.blogs.length > 0) {
-            return json.data.blogs;
-        }
-    } catch {
-        // fall through to mock
-    }
-    return MOCK_DATA.blogs;
+    return (await getPortfolio())?.blogs ?? [];
 }
 
 export default async function BlogsPage() {

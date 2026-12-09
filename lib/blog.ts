@@ -41,3 +41,6 @@ export function blogHeadings(content?: string): { id: string; text: string }[] {
             return { id: slugify(text), text };
         });
 }
+
+/** Public path of a blog post: its slug when it has one, else its id. */
+export const blogPath = (blog: { id: string; slug?: string | null }) => `/blogs/${blog.slug || blog.id}`;

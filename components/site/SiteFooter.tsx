@@ -1,4 +1,4 @@
-import { MOCK_DATA } from "@/lib/data";
+import { SITE_DEFAULTS } from "@/lib/data";
 import { Social } from "@/lib/types";
 
 type Props = {
@@ -6,7 +6,7 @@ type Props = {
     socials?: Social[];
 };
 
-export default function SiteFooter({ name = MOCK_DATA.name, socials = MOCK_DATA.socials ?? [] }: Props) {
+export default function SiteFooter({ name = SITE_DEFAULTS.name, socials = SITE_DEFAULTS.socials }: Props) {
     return (
         <footer className="mt-10 border-t border-tm-line">
             <div className="tm-container flex flex-col gap-4 py-10 text-[13px] text-tm-dim md:flex-row md:items-center md:justify-between">

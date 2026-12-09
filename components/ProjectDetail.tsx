@@ -22,7 +22,7 @@ const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
         ['client', project.client],
         ['role', project.role],
         ['year', project.year],
-        ['category', project.cat?.toLowerCase()],
+        ['category', project.category?.toLowerCase()],
     ];
 
     return (
@@ -33,7 +33,7 @@ const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
                 <div>
                     <p className="tm-prompt mb-4">{project.slug} git:(<span className="text-tm-amber">main</span>) cat README.md</p>
                     <h1 className="tm-h1">{project.title}</h1>
-                    <p className="mt-6 leading-relaxed md:text-[17px]">{project.desc}</p>
+                    <p className="mt-6 leading-relaxed md:text-[17px]">{project.description}</p>
                 </div>
                 <dl className="tm-card grid grid-cols-[100px_1fr] gap-y-3 p-5 md:p-6">
                     {meta.filter(([, value]) => value).map(([key, value]) => (
@@ -48,7 +48,7 @@ const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
             </header>
 
             <div className="tm-container">
-                <ShotPlaceholder src={project.img} alt={`Screenshot of ${project.title}`} sizes="100vw" priority className="aspect-video rounded-lg" />
+                <ShotPlaceholder src={project.imageUrl} alt={`Screenshot of ${project.title}`} sizes="100vw" priority className="aspect-video rounded-lg" />
             </div>
 
             <div className="tm-container grid gap-12 py-16 lg:grid-cols-[1fr_340px] lg:gap-14">
@@ -68,7 +68,7 @@ const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
                     {!project.challenge && !project.solution && (
                         <section>
                             <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>Overview</h2>
-                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.desc}</p>
+                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.description}</p>
                         </section>
                     )}
                     {project.gallery && project.gallery.filter(Boolean).length > 0 && (

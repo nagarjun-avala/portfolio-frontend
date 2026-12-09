@@ -204,7 +204,7 @@ export interface Project {
     order?: number;
     slug: string;
     title: string;
-    desc: string;
+    description: string;
 
     // Phase 1: Essential Features
     // Featured/Pinned
@@ -217,7 +217,7 @@ export interface Project {
     publishDate?: string | Date;
 
     // Media Management
-    img: string;
+    imageUrl: string;
     videoUrl?: string;
     gallery?: string[];
     beforeImage?: string;
@@ -235,7 +235,7 @@ export interface Project {
     // Legacy/Basic Fields
     tags: string[];
     liveLink: string | null;
-    cat: string;
+    category: string;
     client?: string;
     role?: string;
     year?: string;
@@ -310,7 +310,7 @@ export interface Experience {
     endDate: Date | string | "present" | null;
     role: string;
     company: string;
-    desc: string;
+    description: string;
 
     // Company Information
     companyLogo?: string;

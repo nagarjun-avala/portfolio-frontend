@@ -11,11 +11,11 @@ import HireCta from '@/components/HireCta';
 import PageShell from '@/components/site/PageShell';
 import { calculateTotalExperience, formatExperience } from '@/lib/utils';
 import { Suspense } from 'react';
-import { MOCK_DATA, PortfolioDataTypes } from '@/lib/data';
+import { SITE_DEFAULTS, PortfolioDataTypes } from '@/lib/data';
 import { Metadata } from 'next';
 import { HeroSkeleton, SectionSkeleton } from '@/components/Skeletons';
 import { unstable_cache } from 'next/cache';
-import { getServerApiBase } from '@/lib/config';
+import { getPortfolio } from '@/lib/portfolio';
 
 // ---------------------------------------------------------------------------
 // getData() wrapped in unstable_cache:
@@ -26,36 +26,11 @@ import { getServerApiBase } from '@/lib/config';
 // ---------------------------------------------------------------------------
 const getData = unstable_cache(
   async function fetchPortfolioData(): Promise<PortfolioDataTypes> {
+    // Throws at runtime if the API is down (the last good page keeps being
+    // served); null only during a build without the API.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let fetchedData: any = null;
-
-    try {
-      const apiUri = getServerApiBase();
-
-      const res = await fetch(`${apiUri}/portfolio`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        next: { revalidate: 300 },
-      });
-
-      if (!res.ok) {
-        console.error(`API Error: ${res.statusText}`);
-        throw new Error(`API Error: ${res.statusText}`);
-      }
-
-      const json = await res.json();
-      if (json.success && json.data) {
-        fetchedData = json.data;
-      } else {
-        console.error("Invalid API response format");
-      }
-
-    } catch (error) {
-      console.error("Failed to fetch portfolio data, falling back to mock data:", error);
-      fetchedData = MOCK_DATA;
-    }
-
-    if (!fetchedData) fetchedData = MOCK_DATA;
+    const fetchedData: any = (await getPortfolio()) ?? {};
+    const D = SITE_DEFAULTS;
 
     // --- Data Transformation ---
 
@@ -63,7 +38,7 @@ const getData = unstable_cache(
     const experienceTransformed = (fetchedData.experience || []).map((exp: any) => ({
       ...exp,
       startDate: new Date(exp.startDate),
-      endDate: exp.endDate ? new Date(exp.endDate) : "present"
+      endDate: exp.endDate && !exp.currentlyWorking ? new Date(exp.endDate) : "present"
     }));
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -88,49 +63,65 @@ const getData = unstable_cache(
       showPlusBool = showPlus;
     }
 
-    const name = fetchedData.name || MOCK_DATA.name;
+    const name = fetchedData.name || D.name;
     const firstName = name.split(' ')[0];
+    const hero = fetchedData.hero ?? {};
+    const about = fetchedData.about ?? {};
+
+    // Featured projects lead (in their featured order), then the rest in the
+    // order set in the admin. The home page shows the first four.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const projects = [...(fetchedData.projects || [])].sort((a: any, b: any) =>
+      Number(!!b.featured) - Number(!!a.featured) ||
+      (a.featured && b.featured ? (a.featuredOrder ?? 0) - (b.featuredOrder ?? 0) : 0)
+    );
 
     const enrichedData: PortfolioDataTypes = {
       name,
       meta: {
-        title: fetchedData.title || fetchedData.meta?.title || MOCK_DATA.meta.title,
-        email: fetchedData.email || fetchedData.profile?.email || MOCK_DATA.meta.email,
-        phone: fetchedData.phone || fetchedData.profile?.phone || MOCK_DATA.meta.phone
+        title: fetchedData.title || D.meta.title,
+        email: fetchedData.email || D.meta.email,
+        phone: fetchedData.phone || undefined,
       },
-      hero: fetchedData.hero ? {
-        ...fetchedData.hero,
-        ctaPrimary: fetchedData.hero.ctaPrimaryText || fetchedData.hero.ctaPrimary || MOCK_DATA.hero.ctaPrimary,
-        ctaSecondary: fetchedData.hero.ctaSecondaryText || fetchedData.hero.ctaSecondary || MOCK_DATA.hero.ctaSecondary,
-        ctaPrimaryLink: fetchedData.hero.ctaPrimaryLink,
-        ctaSecondaryLink: fetchedData.hero.ctaSecondaryLink
-      } : MOCK_DATA.hero,
+      hero: {
+        ...hero,
+        badge: hero.badge || D.hero.badge,
+        roles: hero.roles?.length ? hero.roles : D.hero.roles,
+        titlePrefix: hero.titlePrefix || D.hero.titlePrefix,
+        titleSuffix: hero.titleSuffix || D.hero.titleSuffix,
+        description: hero.description || D.hero.description,
+        ctaPrimary: hero.ctaPrimaryText || D.hero.ctaPrimary,
+        ctaSecondary: hero.ctaSecondaryText || D.hero.ctaSecondary,
+        ctaPrimaryLink: hero.ctaPrimaryLink || undefined,
+        ctaSecondaryLink: hero.ctaSecondaryLink || undefined,
+      },
       about: {
-        ...fetchedData.about,
+        ...about,
         title: `Hi, I'm ${firstName}.`,
         experience: {
           years: totalYears,
           months: totalMonths,
-          label: fetchedData.about?.experienceLabel || MOCK_DATA.about.experience.label,
-          display: displayStr || MOCK_DATA.about.experience.display,
+          label: about.experienceLabel || D.about.experienceLabel,
+          display: displayStr,
           displaySuffix: displaySuffixStr,
           sign: showPlusBool ? "+" : ""
         },
-        languages: fetchedData.about?.languages || MOCK_DATA.about.languages,
-        location: fetchedData.about?.location || MOCK_DATA.about.location,
-        image: fetchedData.avatar || fetchedData.about?.image || MOCK_DATA.about.image,
-        description: fetchedData.about?.description || MOCK_DATA.about.description,
-        skills: fetchedData.about?.skills || MOCK_DATA.about.skills,
-        resumeUrl: fetchedData.about?.resumeUrl || MOCK_DATA.about.resumeUrl
+        languages: about.languages?.length ? about.languages : D.about.languages,
+        location: about.location || D.about.location,
+        image: fetchedData.avatar || about.profileImageUrl || about.image || D.about.image,
+        description: about.description || D.about.description,
+        skills: about.skills?.length ? about.skills : D.about.skills,
+        // The resume uploaded in the admin (Profile → resume) wins over the bundled file
+        resumeUrl: fetchedData.resume || about.resumeUrl || D.about.resumeUrl,
       },
-      techStack: fetchedData.techStack || MOCK_DATA.techStack,
-      education: fetchedData.education || MOCK_DATA.education,
+      techStack: fetchedData.techStack || [],
+      education: fetchedData.education || [],
       certifications: certificationsTransformed,
-      projects: fetchedData.projects || MOCK_DATA.projects,
+      projects,
       experience: experienceTransformed,
-      blogs: fetchedData.blogs || MOCK_DATA.blogs,
-      avatar: fetchedData.avatar || MOCK_DATA.avatar,
-      socials: fetchedData.socials || MOCK_DATA.socials,
+      blogs: fetchedData.blogs || [],
+      avatar: fetchedData.avatar || D.avatar,
+      socials: fetchedData.socials?.length ? fetchedData.socials : D.socials,
       themeColor: fetchedData.themeColor,
       fontPairing: fetchedData.fontPairing,
       borderRadius: fetchedData.borderRadius
@@ -142,30 +133,9 @@ const getData = unstable_cache(
   { revalidate: 300 }
 );
 
-// ---------------------------------------------------------------------------
-// Metadata — reads from the same memoized cache, no extra API call
-// ---------------------------------------------------------------------------
-export async function generateMetadata(): Promise<Metadata> {
-  const data = await getData();
-  const title = `${data.name} | Creative Developer`;
-  const description = data.meta.title;
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      images: data.avatar
-        ? [{ url: data.avatar, width: 1200, height: 630, alt: data.name }]
-        : [],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
-  };
-}
+// Metadata: the home page uses the site defaults from the admin's SEO
+// settings (app/layout.tsx), plus a canonical URL.
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 // ---------------------------------------------------------------------------
 // Headline numbers — derived from the data so they never go stale
