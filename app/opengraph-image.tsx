@@ -1,11 +1,22 @@
 import { ImageResponse } from 'next/og';
+import { SITE_URL } from '@/lib/config';
+import { getPortfolio } from '@/lib/portfolio';
+import { getSiteSeo } from '@/lib/seo';
 
-export const runtime = 'edge';
-export const alt = 'Nagarjun Avala — Full Stack Developer';
+export const alt = 'Site preview';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+/** The default share image, drawn from the admin's content. Empty fields are left out. */
 export default async function Image() {
+    const [data, seo] = await Promise.all([getPortfolio().catch(() => null), getSiteSeo()]);
+    const name: string = data?.name || seo.authorName || '';
+    const subtitle = seo.jobTitle || '';
+    const badge: string = data?.hero?.badge || '';
+    const stack: string[] = (data?.techStack ?? []).flatMap((group: { items?: string[] }) => group.items ?? []);
+    const tags = (seo.skills.length ? seo.skills : stack).slice(0, 5);
+    const host = new URL(SITE_URL).host;
+
     return new ImageResponse(
         (
             <div
@@ -47,7 +58,7 @@ export default async function Image() {
                 />
 
                 {/* Badge */}
-                <div
+                {badge && <div
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -62,11 +73,11 @@ export default async function Image() {
                         fontWeight: 500,
                     }}
                 >
-                    Open to Work &amp; Collaborations
-                </div>
+                    {badge}
+                </div>}
 
                 {/* Name */}
-                <div
+                {name && <div
                     style={{
                         fontSize: '80px',
                         fontWeight: 800,
@@ -76,11 +87,11 @@ export default async function Image() {
                         letterSpacing: '-2px',
                     }}
                 >
-                    Nagarjun Avala
-                </div>
+                    {name}
+                </div>}
 
                 {/* Title */}
-                <div
+                {subtitle && <div
                     style={{
                         fontSize: '32px',
                         fontWeight: 400,
@@ -88,12 +99,12 @@ export default async function Image() {
                         marginBottom: '40px',
                     }}
                 >
-                    Full Stack Developer &amp; Technical Entrepreneur
-                </div>
+                    {subtitle}
+                </div>}
 
                 {/* Tags */}
                 <div style={{ display: 'flex', gap: '12px' }}>
-                    {['React', 'Next.js', 'Node.js', 'AWS', 'Docker'].map((tag) => (
+                    {tags.map((tag) => (
                         <div
                             key={tag}
                             style={{
@@ -120,7 +131,7 @@ export default async function Image() {
                         fontSize: '20px',
                     }}
                 >
-                    nagarjun-avala.vercel.app
+                    {host}
                 </div>
             </div>
         ),

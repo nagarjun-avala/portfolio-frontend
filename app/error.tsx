@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import PageShell from "@/components/site/PageShell";
+import PageFrame from "@/components/site/PageFrame";
 
 /**
  * Shown when a page can't load its content, usually because the API is
@@ -14,7 +14,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     }, [error]);
 
     return (
-        <PageShell>
+        <PageFrame>
         <section className="tm-container grid min-h-[70vh] items-center py-16">
             <div className="max-w-2xl">
                 <p className="tm-prompt mb-4">~ curl api/portfolio</p>
@@ -31,6 +31,6 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
                 {error.digest && <p className="mt-8 font-mono text-xs text-tm-dim">ref: {error.digest}</p>}
             </div>
         </section>
-        </PageShell>
+        </PageFrame>
     );
 }

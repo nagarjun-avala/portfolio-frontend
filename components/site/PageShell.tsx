@@ -1,5 +1,5 @@
-import SiteNav from "./SiteNav";
-import SiteFooter from "./SiteFooter";
+import PageFrame from "./PageFrame";
+import { getPortfolio } from "@/lib/portfolio";
 import { Social } from "@/lib/types";
 
 type Props = {
@@ -8,21 +8,20 @@ type Props = {
     socials?: Social[];
 };
 
-/** Shared frame for every page: nav, main content and footer. */
-export default function PageShell({ children, name, socials }: Props) {
+/**
+ * Shared frame for every page. The name in the nav and footer and the social
+ * links and availability badge come from the admin (the request is shared
+ * with the page's own).
+ */
+export default async function PageShell({ children, name, socials }: Props) {
+    const data = await getPortfolio().catch(() => null);
     return (
-        <div className="flex min-h-screen flex-col">
-            <a
-                href="#main"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-tm-green focus:px-4 focus:py-2 focus:text-tm-bg"
-            >
-                Skip to content
-            </a>
-            <SiteNav />
-            <main id="main" className="flex-1">
-                {children}
-            </main>
-            <SiteFooter name={name} socials={socials} />
-        </div>
+        <PageFrame
+            name={name ?? (data?.name || undefined)}
+            socials={socials ?? data?.socials ?? []}
+            badge={data?.hero?.badge || undefined}
+        >
+            {children}
+        </PageFrame>
     );
 }

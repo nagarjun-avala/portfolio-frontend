@@ -13,7 +13,15 @@ const NAV_ITEMS = [
 
 export const OPEN_COMMAND_PALETTE_EVENT = "open-command-palette";
 
-export default function SiteNav() {
+/** "Jane Doe" → "jane@doe"; a single name stays as it is. */
+function brandFor(name?: string) {
+    const parts = (name ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "";
+    return parts.length === 1 ? parts[0] : `${parts[0]}@${parts[parts.length - 1]}`;
+}
+
+export default function SiteNav({ name, badge }: { name?: string; badge?: string }) {
+    const brand = brandFor(name);
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -27,8 +35,8 @@ export default function SiteNav() {
     return (
         <header className="sticky top-0 z-(--z-nav) border-b border-tm-line bg-tm-bg/85 backdrop-blur-md">
             <nav aria-label="Main" className="tm-container flex h-16 items-center justify-between text-sm">
-                <Link href="/" className="whitespace-nowrap" aria-label="Nagarjun Avala — home">
-                    <span className="text-tm-green">nagarjun@avala</span>
+                <Link href="/" className="whitespace-nowrap" aria-label={name ? `${name} — home` : "Home"}>
+                    {brand && <span className="text-tm-green">{brand}</span>}
                     <span className="text-tm-dim">:~$</span>
                 </Link>
 
@@ -52,10 +60,12 @@ export default function SiteNav() {
                 </ul>
 
                 <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-2 text-tm-dim lg:flex">
-                        <span className="h-1.5 w-1.5 rounded-full bg-tm-green" aria-hidden />
-                        available for work
-                    </span>
+                    {badge && (
+                        <span className="hidden items-center gap-2 text-tm-dim lg:flex">
+                            <span className="h-1.5 w-1.5 rounded-full bg-tm-green" aria-hidden />
+                            {badge.toLowerCase()}
+                        </span>
+                    )}
                     <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
