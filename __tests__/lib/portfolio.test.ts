@@ -79,10 +79,13 @@ describe('getSiteSeo', () => {
         expect(seo).toMatchObject({ title: 'My Title', twitterHandle: '@me', indexable: false, follow: false });
     });
 
-    it('falls back to defaults when the API fails', async () => {
+    it('makes nothing up when the API fails', async () => {
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')));
         const seo = await getSiteSeo();
-        expect(seo.title).toBe('Nagarjun Avala | Portfolio');
+        expect(seo.title).toBeUndefined();
+        expect(seo.authorName).toBeUndefined();
+        expect(seo.googleVerification).toBeUndefined();
+        expect(seo.sameAs).toEqual([]);
         expect(seo.indexable).toBe(true);
     });
 });

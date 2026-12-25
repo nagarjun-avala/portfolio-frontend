@@ -1,5 +1,6 @@
 /**
- * Site-wide SEO from the admin's "SEO & Settings" page, with safe defaults.
+ * Site-wide SEO from the admin's "SEO & Settings" page. Nothing is made up:
+ * a setting left empty in the admin is left out of the page.
  *
  * Only plain values are used (titles, descriptions, keywords, images, robots
  * rules, verification codes, schema fields). Free-form HTML or script fields
@@ -9,26 +10,16 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/config';
 import { getSeoSettings } from '@/lib/portfolio';
 
-const DEFAULTS = {
-    title: 'Nagarjun Avala | Portfolio',
-    description: 'Full-stack developer and technical entrepreneur building scalable products.',
-    siteName: 'Nagarjun Avala | Portfolio',
-    authorName: 'Nagarjun Avala',
-    jobTitle: 'Full Stack Web Developer & DevOps Engineer',
-    sameAs: ['https://github.com/nagarjun-avala', 'https://www.linkedin.com/in/nagarjun-avala/'],
-    googleVerification: '8P0bEplteluIGRQDHpdlco0PBnSGR1qOW-O0kY_4uRo',
-};
-
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()) : []);
 
 export type SiteSeo = {
-    title: string;
-    description: string;
-    siteName: string;
+    title?: string;
+    description?: string;
+    siteName?: string;
     keywords: string[];
-    authorName: string;
-    jobTitle: string;
+    authorName?: string;
+    jobTitle?: string;
     ogImage?: string;
     ogType: 'website' | 'profile';
     twitterCard: 'summary' | 'summary_large_image';
@@ -44,19 +35,19 @@ export type SiteSeo = {
     skills: string[];
 };
 
-/** Settings merged with defaults. Never throws: falls back to the defaults. */
+/** The admin's settings. Never throws: if the API is unreachable, fields are left empty. */
 export async function getSiteSeo(): Promise<SiteSeo> {
     const s = (await getSeoSettings()) ?? {};
     const robots = str(s.robotsMetaDefault) ?? 'INDEX_FOLLOW';
     const handle = str(s.twitterHandle);
     const preview = str(s.maxImagePreview)?.toLowerCase();
     return {
-        title: str(s.defaultMetaTitle) ?? DEFAULTS.title,
-        description: str(s.defaultMetaDescription) ?? DEFAULTS.description,
-        siteName: str(s.siteName) ?? DEFAULTS.siteName,
+        title: str(s.defaultMetaTitle),
+        description: str(s.defaultMetaDescription),
+        siteName: str(s.siteName),
         keywords: list(s.defaultKeywords),
-        authorName: str(s.authorName) ?? DEFAULTS.authorName,
-        jobTitle: str(s.jobTitle) ?? DEFAULTS.jobTitle,
+        authorName: str(s.authorName),
+        jobTitle: str(s.jobTitle),
         ogImage: str(s.ogImageDefault),
         ogType: s.ogType === 'profile' ? 'profile' : 'website',
         twitterCard: s.twitterCardType === 'SUMMARY' ? 'summary' : 'summary_large_image',
@@ -66,10 +57,10 @@ export async function getSiteSeo(): Promise<SiteSeo> {
         follow: s.enableSearchEngineIndexing !== false && !robots.endsWith('NOFOLLOW'),
         maxImagePreview: preview === 'none' || preview === 'standard' || preview === 'large' ? preview : undefined,
         maxSnippet: typeof s.maxSnippetLength === 'number' ? s.maxSnippetLength : undefined,
-        googleVerification: str(s.googleSearchConsoleVerification) ?? DEFAULTS.googleVerification,
+        googleVerification: str(s.googleSearchConsoleVerification),
         bingVerification: str(s.bingWebmasterVerification),
         personSchema: s.enablePersonSchema !== false,
-        sameAs: list(s.sameAsLinks).length ? list(s.sameAsLinks) : DEFAULTS.sameAs,
+        sameAs: list(s.sameAsLinks),
         skills: list(s.skillsList),
     };
 }
@@ -78,16 +69,19 @@ export async function getSiteSeo(): Promise<SiteSeo> {
 export function siteMetadata(seo: SiteSeo): Metadata {
     return {
         metadataBase: new URL(SITE_URL),
-        title: seo.title,
+        // Pages set a short title ("Projects"); the site name is appended.
+        title: seo.siteName
+            ? { default: seo.title ?? seo.siteName, template: `%s | ${seo.siteName}` }
+            : seo.title,
         description: seo.description,
         applicationName: seo.siteName,
         keywords: seo.keywords.length ? seo.keywords : undefined,
-        authors: [{ name: seo.authorName, url: SITE_URL }],
+        authors: seo.authorName ? [{ name: seo.authorName, url: SITE_URL }] : undefined,
         creator: seo.authorName,
         openGraph: {
             type: seo.ogType,
             siteName: seo.siteName,
-            title: seo.title,
+            title: seo.title ?? seo.siteName,
             description: seo.description,
             url: '/',
             images: seo.ogImage ? [seo.ogImage] : undefined,
@@ -108,7 +102,7 @@ export function siteMetadata(seo: SiteSeo): Metadata {
             },
         },
         verification: {
-            google: seo.googleVerification,
+            google: seo.googleVerification || undefined,
             other: seo.bingVerification ? { 'msvalidate.01': seo.bingVerification } : undefined,
         },
     };
@@ -116,17 +110,18 @@ export function siteMetadata(seo: SiteSeo): Metadata {
 
 /** JSON-LD for the layout. `<` is escaped so values can't close the script tag. */
 export function structuredData(seo: SiteSeo): string[] {
-    const blocks: object[] = [
-        { '@context': 'https://schema.org', '@type': 'WebSite', name: seo.siteName, url: `${SITE_URL}/` },
-    ];
-    if (seo.personSchema) {
+    const blocks: object[] = [];
+    if (seo.siteName) {
+        blocks.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: seo.siteName, url: `${SITE_URL}/` });
+    }
+    if (seo.personSchema && seo.authorName) {
         blocks.unshift({
             '@context': 'https://schema.org',
             '@type': 'Person',
             name: seo.authorName,
             url: `${SITE_URL}/`,
-            jobTitle: seo.jobTitle,
-            sameAs: seo.sameAs,
+            ...(seo.jobTitle ? { jobTitle: seo.jobTitle } : {}),
+            ...(seo.sameAs.length ? { sameAs: seo.sameAs } : {}),
             ...(seo.skills.length ? { knowsAbout: seo.skills } : {}),
         });
     }

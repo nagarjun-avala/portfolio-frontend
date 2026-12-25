@@ -48,7 +48,7 @@ export const HeroSection = ({ data, resumeUrl }: Props) => {
     const typed = useTypedRoles(data?.roles ?? []);
     if (!data) return null;
 
-    const fullTitle = `${data.titlePrefix} ${data.roles.join(" / ")} ${data.titleSuffix}`;
+    const fullTitle = [data.titlePrefix, data.roles.join(" / "), data.titleSuffix].filter(Boolean).join(" ");
 
     return (
         <section id="hero" aria-labelledby="hero-title" className="tm-container grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr]">
@@ -57,23 +57,29 @@ export const HeroSection = ({ data, resumeUrl }: Props) => {
                 <h1 id="hero-title" className="tm-h1">
                     <span className="sr-only">{fullTitle}</span>
                     <span aria-hidden>
-                        <span className="mb-3 block font-mono text-base font-normal tracking-normal text-tm-dim md:text-lg">{data.titlePrefix}</span>
-                        {/* Reserve two lines so long roles never shift the layout */}
-                        <span className="block min-h-[2em]">
-                            {typed}
-                            <span className="tm-cursor" />
-                        </span>
-                        <span className="mt-2 block text-tm-green">{data.titleSuffix}</span>
+                        {data.titlePrefix && <span className="mb-3 block font-mono text-base font-normal tracking-normal text-tm-dim md:text-lg">{data.titlePrefix}</span>}
+                        {data.roles.length > 0 && (
+                            // Reserve two lines so long roles never shift the layout
+                            <span className="block min-h-[2em]">
+                                {typed}
+                                <span className="tm-cursor" />
+                            </span>
+                        )}
+                        {data.titleSuffix && <span className="mt-2 block text-tm-green">{data.titleSuffix}</span>}
                     </span>
                 </h1>
-                <p className="mt-6 max-w-2xl text-base leading-relaxed md:text-[17px]">{data.description}</p>
+                {data.description && <p className="mt-6 max-w-2xl text-base leading-relaxed md:text-[17px]">{data.description}</p>}
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    <Link href={data.ctaPrimaryLink || "/projects"} className="tm-btn">
-                        $ {data.ctaPrimary.toLowerCase()}
-                    </Link>
-                    <Link href={data.ctaSecondaryLink || "/contact"} className="tm-btn-outline">
-                        $ {data.ctaSecondary.toLowerCase()}
-                    </Link>
+                    {data.ctaPrimary && (
+                        <Link href={data.ctaPrimaryLink || "/projects"} className="tm-btn">
+                            $ {data.ctaPrimary.toLowerCase()}
+                        </Link>
+                    )}
+                    {data.ctaSecondary && (
+                        <Link href={data.ctaSecondaryLink || "/contact"} className="tm-btn-outline">
+                            $ {data.ctaSecondary.toLowerCase()}
+                        </Link>
+                    )}
                     {resumeUrl && (
                         <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="tm-btn-ghost">
                             ↓ resume.pdf

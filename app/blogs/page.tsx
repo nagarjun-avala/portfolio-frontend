@@ -6,10 +6,10 @@ import BlogsListingClient from './BlogsListingClient';
 import { getPortfolio } from '@/lib/portfolio';
 
 export const metadata: Metadata = {
-    title: 'Blog | Nagarjun Avala',
+    title: 'Blog',
     description: 'Thoughts on full-stack development, cloud architecture, and building scalable products.',
     openGraph: {
-        title: 'Blog | Nagarjun Avala',
+        title: 'Blog',
         description: 'Thoughts on full-stack development, cloud architecture, and building scalable products.',
     },
 };

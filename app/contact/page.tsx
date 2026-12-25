@@ -2,34 +2,32 @@ import { Metadata } from 'next';
 import PageShell from '@/components/site/PageShell';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import ContactForm from '@/components/ContactForm';
-import { SITE_DEFAULTS } from '@/lib/data';
 import { getPortfolio } from '@/lib/portfolio';
 import { Social } from '@/lib/types';
 
 export const metadata: Metadata = {
-    title: 'Contact | Nagarjun Avala',
-    description: "Get in touch with Nagarjun Avala — open to full-stack roles, freelance projects, and collaborations.",
+    title: 'Contact',
+    description: "Get in touch — open to full-stack roles, freelance projects, and collaborations.",
 };
 
 type ContactData = {
-    email: string;
+    email?: string;
     phone?: string;
-    name: string;
-    location: string;
+    name?: string;
+    location?: string;
     socials: Social[];
 };
 
 async function getContactData(): Promise<ContactData> {
-    // Contact details fall back to the site defaults, so the page still works
-    // while the API is unreachable. The phone only shows when set in the admin.
-    const D = SITE_DEFAULTS;
+    // Only what's set in the admin is shown. If the API is unreachable the
+    // contact form still works; the details list is just empty.
     const d = await getPortfolio().catch(() => null);
     return {
-        email: d?.email || D.meta.email,
+        email: d?.email || undefined,
         phone: d?.phone || undefined,
-        name: d?.name || D.name,
-        location: d?.about?.location || D.about.location,
-        socials: d?.socials?.length ? d.socials : D.socials,
+        name: d?.name || undefined,
+        location: d?.about?.location || undefined,
+        socials: d?.socials ?? [],
     };
 }
 
@@ -60,11 +58,13 @@ export default async function ContactPage() {
                         Have a project, a role, or just want to talk systems? Send a message — I usually reply within 24 hours.
                     </p>
                     <dl className="mt-10 border-t border-tm-line">
-                        <div className="grid grid-cols-[90px_1fr_auto] gap-3 border-b border-dashed border-tm-line py-4 md:grid-cols-[110px_1fr_auto]">
-                            <dt className="text-tm-dim">email</dt>
-                            <dd className="break-all font-bold text-tm-white">{email}</dd>
-                            <dd><a href={`mailto:${email}`} className="text-tm-green hover:underline">mail ↗</a></dd>
-                        </div>
+                        {email && (
+                            <div className="grid grid-cols-[90px_1fr_auto] gap-3 border-b border-dashed border-tm-line py-4 md:grid-cols-[110px_1fr_auto]">
+                                <dt className="text-tm-dim">email</dt>
+                                <dd className="break-all font-bold text-tm-white">{email}</dd>
+                                <dd><a href={`mailto:${email}`} className="text-tm-green hover:underline">mail ↗</a></dd>
+                            </div>
+                        )}
                         {phone && (
                             <div className="grid grid-cols-[90px_1fr_auto] gap-3 border-b border-dashed border-tm-line py-4 md:grid-cols-[110px_1fr_auto]">
                                 <dt className="text-tm-dim">phone</dt>
