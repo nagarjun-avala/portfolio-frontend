@@ -3,8 +3,8 @@ import PageShell from '@/components/site/PageShell';
 import Breadcrumb from '@/components/site/Breadcrumb';
 
 export const metadata: Metadata = {
-    title: 'Uses | Nagarjun Avala',
-    description: "The hardware, software, and tools that power Nagarjun Avala's development workflow.",
+    title: 'Uses',
+    description: "The hardware, software, and tools that power my development workflow.",
 };
 
 const neofetch: [string, string][] = [

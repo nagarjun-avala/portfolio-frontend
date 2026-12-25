@@ -9,7 +9,9 @@ import { blogCover, blogDate, blogHeadings, blogReadTime, slugify, blogPath } fr
 
 type Props = {
     blog: Blog
-    authorName: string
+    authorName?: string
+    /** Job title from the admin's SEO settings */
+    authorTitle?: string
     prevBlog: Blog | null
     nextBlog: Blog | null
 }
@@ -22,9 +24,9 @@ const markdownComponents: Components = {
     h2: ({ children }) => <h2 id={slugify(textOf(children))}>{children}</h2>,
 };
 
-const BlogDetail = ({ blog, authorName, prevBlog, nextBlog }: Props) => {
+const BlogDetail = ({ blog, authorName, authorTitle, prevBlog, nextBlog }: Props) => {
     const headings = blogHeadings(blog.content);
-    const initials = authorName.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+    const initials = (authorName ?? "").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
     const readTime = blogReadTime(blog);
 
     return (
@@ -39,13 +41,15 @@ const BlogDetail = ({ blog, authorName, prevBlog, nextBlog }: Props) => {
                     {readTime && <> · {readTime} read</>}
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-tm-white md:text-6xl">{blog.title}</h1>
-                <div className="mt-6 flex items-center gap-3.5 leading-relaxed">
-                    <span aria-hidden className="grid h-12 w-12 place-items-center rounded-lg border border-tm-green font-bold text-tm-green">{initials}</span>
-                    <span>
-                        <span className="block font-bold text-tm-white">{authorName}</span>
-                        <span className="block text-sm text-tm-dim">Full stack developer</span>
-                    </span>
-                </div>
+                {authorName && (
+                    <div className="mt-6 flex items-center gap-3.5 leading-relaxed">
+                        <span aria-hidden className="grid h-12 w-12 place-items-center rounded-lg border border-tm-green font-bold text-tm-green">{initials}</span>
+                        <span>
+                            <span className="block font-bold text-tm-white">{authorName}</span>
+                            {authorTitle && <span className="block text-sm text-tm-dim">{authorTitle.toLowerCase()}</span>}
+                        </span>
+                    </div>
+                )}
             </header>
 
             {blogCover(blog) && (

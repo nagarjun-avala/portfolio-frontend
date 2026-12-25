@@ -6,10 +6,10 @@ import ProjectsListingClient from './ProjectsListingClient';
 import { getPortfolio } from '@/lib/portfolio';
 
 export const metadata: Metadata = {
-    title: 'Projects | Nagarjun Avala',
+    title: 'Projects',
     description: 'A showcase of full-stack projects spanning EdTech, cloud infrastructure, and developer tools.',
     openGraph: {
-        title: 'Projects | Nagarjun Avala',
+        title: 'Projects',
         description: 'A showcase of full-stack projects spanning EdTech, cloud infrastructure, and developer tools.',
     },
 };

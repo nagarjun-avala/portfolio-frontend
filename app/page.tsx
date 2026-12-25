@@ -11,7 +11,7 @@ import HireCta from '@/components/HireCta';
 import PageShell from '@/components/site/PageShell';
 import { calculateTotalExperience, formatExperience } from '@/lib/utils';
 import { Suspense } from 'react';
-import { SITE_DEFAULTS, PortfolioDataTypes } from '@/lib/data';
+import { PortfolioDataTypes } from '@/lib/data';
 import { Metadata } from 'next';
 import { HeroSkeleton, SectionSkeleton } from '@/components/Skeletons';
 import { unstable_cache } from 'next/cache';
@@ -25,12 +25,13 @@ import { getPortfolio } from '@/lib/portfolio';
 //     short and caused frequent cold-path SSR blocks.
 // ---------------------------------------------------------------------------
 const getData = unstable_cache(
-  async function fetchPortfolioData(): Promise<PortfolioDataTypes> {
+  async function fetchPortfolioData(): Promise<PortfolioDataTypes | null> {
     // Throws at runtime if the API is down (the last good page keeps being
-    // served); null only during a build without the API.
+    // served); null only during a build without the API. Every value comes
+    // from the admin: anything left empty there is left off the page.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fetchedData: any = (await getPortfolio()) ?? {};
-    const D = SITE_DEFAULTS;
+    const fetchedData: any = await getPortfolio();
+    if (!fetchedData) return null;
 
     // --- Data Transformation ---
 
@@ -63,7 +64,7 @@ const getData = unstable_cache(
       showPlusBool = showPlus;
     }
 
-    const name = fetchedData.name || D.name;
+    const name: string = fetchedData.name || '';
     const firstName = name.split(' ')[0];
     const hero = fetchedData.hero ?? {};
     const about = fetchedData.about ?? {};
@@ -79,40 +80,40 @@ const getData = unstable_cache(
     const enrichedData: PortfolioDataTypes = {
       name,
       meta: {
-        title: fetchedData.title || D.meta.title,
-        email: fetchedData.email || D.meta.email,
+        title: fetchedData.title || '',
+        email: fetchedData.email || '',
         phone: fetchedData.phone || undefined,
       },
       hero: {
         ...hero,
-        badge: hero.badge || D.hero.badge,
-        roles: hero.roles?.length ? hero.roles : D.hero.roles,
-        titlePrefix: hero.titlePrefix || D.hero.titlePrefix,
-        titleSuffix: hero.titleSuffix || D.hero.titleSuffix,
-        description: hero.description || D.hero.description,
-        ctaPrimary: hero.ctaPrimaryText || D.hero.ctaPrimary,
-        ctaSecondary: hero.ctaSecondaryText || D.hero.ctaSecondary,
+        badge: hero.badge || '',
+        roles: hero.roles ?? [],
+        titlePrefix: hero.titlePrefix || '',
+        titleSuffix: hero.titleSuffix || '',
+        description: hero.description || '',
+        ctaPrimary: hero.ctaPrimaryText || '',
+        ctaSecondary: hero.ctaSecondaryText || '',
         ctaPrimaryLink: hero.ctaPrimaryLink || undefined,
         ctaSecondaryLink: hero.ctaSecondaryLink || undefined,
       },
       about: {
         ...about,
-        title: `Hi, I'm ${firstName}.`,
+        title: about.title || (firstName ? `Hi, I'm ${firstName}.` : ''),
         experience: {
           years: totalYears,
           months: totalMonths,
-          label: about.experienceLabel || D.about.experienceLabel,
+          label: about.experienceLabel || '',
           display: displayStr,
           displaySuffix: displaySuffixStr,
           sign: showPlusBool ? "+" : ""
         },
-        languages: about.languages?.length ? about.languages : D.about.languages,
-        location: about.location || D.about.location,
-        image: fetchedData.avatar || about.profileImageUrl || about.image || D.about.image,
-        description: about.description || D.about.description,
-        skills: about.skills?.length ? about.skills : D.about.skills,
-        // The resume uploaded in the admin (Profile → resume) wins over the bundled file
-        resumeUrl: fetchedData.resume || about.resumeUrl || D.about.resumeUrl,
+        languages: about.languages ?? [],
+        location: about.location || '',
+        image: fetchedData.avatar || about.profileImageUrl || about.image || '',
+        description: about.description || '',
+        skills: about.skills ?? [],
+        // The resume uploaded in the admin (Profile → résumé)
+        resumeUrl: fetchedData.resume || about.resumeUrl || undefined,
       },
       techStack: fetchedData.techStack || [],
       education: fetchedData.education || [],
@@ -120,8 +121,8 @@ const getData = unstable_cache(
       projects,
       experience: experienceTransformed,
       blogs: fetchedData.blogs || [],
-      avatar: fetchedData.avatar || D.avatar,
-      socials: fetchedData.socials?.length ? fetchedData.socials : D.socials,
+      avatar: fetchedData.avatar || undefined,
+      socials: fetchedData.socials ?? [],
       themeColor: fetchedData.themeColor,
       fontPairing: fetchedData.fontPairing,
       borderRadius: fetchedData.borderRadius
@@ -156,12 +157,24 @@ function buildStats(data: PortfolioDataTypes) {
 // ---------------------------------------------------------------------------
 async function AboveFold() {
   const data = await getData();
+  if (!data) return <ContentUnavailable />;
   return (
     <>
       <HeroSection data={data.hero} resumeUrl={data.about.resumeUrl} />
       <Stats stats={buildStats(data)} />
-      <AboutSection data={data.about} name={data.name} />
+      <AboutSection data={data.about} name={data.name} badge={data.hero.badge} />
     </>
+  );
+}
+
+// Shown only if the page was built while the API was unreachable; the next
+// regeneration (within five minutes) fills it in.
+function ContentUnavailable() {
+  return (
+    <section className="tm-container py-24" role="status">
+      <p className="tm-prompt mb-4">~ curl /api/portfolio</p>
+      <p className="text-tm-amber">content is loading — refresh in a moment.</p>
+    </section>
   );
 }
 
@@ -170,6 +183,7 @@ async function AboveFold() {
 // ---------------------------------------------------------------------------
 async function BelowFold() {
   const data = await getData();
+  if (!data) return null;
   return (
     <>
       <ProjectsSection projects={data.projects} />
