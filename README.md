@@ -88,6 +88,10 @@ web-developer-folio/
     npm run lint
     ```
 
+## 🏷️ Versions
+
+Version numbers and what changed in each release are in [CHANGELOG.md](CHANGELOG.md), which also says when to raise the version.
+
 ## 🤝 Contributing
 
 1. Fork the repository
