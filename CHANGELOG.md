@@ -1,0 +1,59 @@
+# Changelog
+
+What changed on the portfolio site, newest first. The current version is in `package.json`.
+
+Version numbers follow [semantic versioning](https://semver.org):
+
+- **Major** (2.0.0): a redesign, or a change that breaks existing links.
+- **Minor** (1.1.0): a new page, section or feature.
+- **Patch** (1.0.1): a fix, with nothing new.
+
+Content edited in the admin is not a new version.
+
+## How to update this file
+
+Every pull request that changes how the app behaves raises the version and adds an entry here:
+
+1. Run `npm version minor --no-git-tag-version` (or `patch`, or `major`). It updates `package.json` and `package-lock.json`.
+2. Add an entry at the top of the list below, with the same version number.
+
+If `development` already has a version that is not on `main` yet, add to that entry instead, and raise the number only if your change needs a bigger step.
+
+## 1.0.0 (2026-12-29)
+
+The first numbered release. It looks and works the same as the site that was already live. Everything below shipped as 0.1.0, so it is listed by release date.
+
+### Released 2026-12-29
+
+- The `/uses` page shows what is set in the admin.
+
+### Released 2026-12-25
+
+- Removed the built-in fallback text: the site only shows what is set in the admin.
+- The logo, footer, blog author line and share image use the admin's data on every page.
+- Page titles are shorter, with the site name from the SEO settings added.
+
+### Released 2026-12-09
+
+- Project summaries, images and categories saved in the admin now show up.
+- Drafts, private items and scheduled posts are hidden.
+- Blog links use readable addresses. Old links still work.
+- The site title, description and other SEO details come from the admin.
+- If the API is down, pages keep their last good version instead of showing sample content.
+- Added security headers.
+
+### Released 2026-12-08
+
+- Redesigned the whole site with a terminal theme.
+- The contact form has its own page.
+- Added filters and search to projects and blog posts.
+
+### Released 2026-12-07
+
+- Upgraded Next.js for security fixes.
+- Fixed the site falling back to sample content on Vercel.
+- Fixed the previous and next links between projects.
+
+### Before December 2026
+
+Built the site: Next.js and Tailwind CSS, project and blog pages, the command palette, visitor tracking and automated checks. See the git history for details.
