@@ -143,9 +143,11 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 // ---------------------------------------------------------------------------
 function buildStats(data: PortfolioDataTypes) {
   const technologies = new Set(data.techStack.flatMap((stack) => stack.items)).size;
+  // Same rule as the "live" label on a project card
+  const live = data.projects.filter((p) => p.liveLink && p.status !== 'IN_PROGRESS' && p.status !== 'ARCHIVED').length;
   const stats = [
     { key: 'experience', value: data.about.experience.display, note: '● shipping' },
-    { key: 'projects', value: String(data.projects.length), note: '▲ in production' },
+    { key: 'projects', value: String(data.projects.length), note: live > 0 ? `▲ ${live} live` : '● built' },
     { key: 'technologies', value: String(technologies), note: '● in the stack' },
     { key: 'certifications', value: String(data.certifications.length), note: '✔ verified' },
   ];

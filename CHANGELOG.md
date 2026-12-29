@@ -22,6 +22,10 @@ If `development` already has a version that is not on `main` yet, add to that en
 ## 1.1.0 (2026-12-29)
 
 - Added the site's own icon, a green terminal prompt, for browser tabs, bookmarks and phone home screens. It replaces the default Next.js icon.
+- Blog previews now end at a whole word, with "…", instead of stopping in the middle of one.
+- The contact page leaves out the location row when no location is set in the admin.
+- The project count on the home page shows how many projects are live, instead of saying all of them are in production.
+- The deploy log on the home page and the footer now say how the site is really deployed: Vercel for the site, Render for the API.
 
 ## 1.0.0 (2026-12-29)
 
