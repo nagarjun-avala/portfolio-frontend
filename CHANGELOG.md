@@ -19,6 +19,10 @@ Every pull request that changes how the app behaves raises the version and adds 
 
 If `development` already has a version that is not on `main` yet, add to that entry instead, and raise the number only if your change needs a bigger step.
 
+## 1.1.0 (2026-12-29)
+
+- Added the site's own icon, a green terminal prompt, for browser tabs, bookmarks and phone home screens. It replaces the default Next.js icon.
+
 ## 1.0.0 (2026-12-29)
 
 The first numbered release. It looks and works the same as the site that was already live. Everything below shipped as 0.1.0, so it is listed by release date.
