@@ -11,9 +11,9 @@ type Props = {
 const DEPLOY_LOG: [string, string, string][] = [
     ["CI", "lint", "pass"],
     ["CI", "test", "pass"],
-    ["CI", "docker build", "pass"],
-    ["CD", "push image", "done"],
-    ["CD", "rollout api", "3/3"],
+    ["CI", "build", "pass"],
+    ["CD", "site on vercel", "live"],
+    ["CD", "api on render", "live"],
     ["  ", "health /api/health", "200 OK"],
 ];
 
@@ -99,7 +99,7 @@ export const HeroSection = ({ data, resumeUrl }: Props) => {
                     <span className="text-tm-dim">$</span> git push origin main{"\n"}
                     {DEPLOY_LOG.map(([stage, step, result]) => (
                         <span key={step}>
-                            <span className="text-tm-dim">→</span> {stage}   {step.padEnd(19, ".")} <span className={result === "3/3" ? "text-tm-amber" : "text-tm-green"}>{result}</span>{"\n"}
+                            <span className="text-tm-dim">→</span> {stage}   {step.padEnd(19, ".")} <span className="text-tm-green">{result}</span>{"\n"}
                         </span>
                     ))}
                     {"\n"}<span className="text-tm-green">✔ deployed</span> to production{"\n"}

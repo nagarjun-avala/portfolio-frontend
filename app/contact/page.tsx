@@ -79,11 +79,13 @@ export default async function ContactPage() {
                                 <dd><a href={social.url} target="_blank" rel="noopener noreferrer" className="text-tm-green hover:underline">open ↗</a></dd>
                             </div>
                         ))}
-                        <div className="grid grid-cols-[90px_1fr_auto] gap-3 border-b border-dashed border-tm-line py-4 md:grid-cols-[110px_1fr_auto]">
-                            <dt className="text-tm-dim">location</dt>
-                            <dd className="font-bold text-tm-white">{location}</dd>
-                            <dd className="text-tm-green">● available</dd>
-                        </div>
+                        {location && (
+                            <div className="grid grid-cols-[90px_1fr_auto] gap-3 border-b border-dashed border-tm-line py-4 md:grid-cols-[110px_1fr_auto]">
+                                <dt className="text-tm-dim">location</dt>
+                                <dd className="font-bold text-tm-white">{location}</dd>
+                                <dd className="text-tm-green">● available</dd>
+                            </div>
+                        )}
                     </dl>
                 </div>
                 <ContactForm />

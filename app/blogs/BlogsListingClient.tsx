@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Blog } from '@/lib/types';
 import ShotPlaceholder from '@/components/site/ShotPlaceholder';
-import { blogCover, blogDate, blogReadTime, blogPath } from '@/lib/blog';
+import { blogCover, blogDate, blogExcerpt, blogReadTime, blogPath } from '@/lib/blog';
 
 type Props = {
     blogs: Blog[];
@@ -33,8 +33,6 @@ export default function BlogsListingClient({ blogs }: Props) {
         });
     }, [sorted, search, category]);
 
-    const excerpt = (blog: Blog) => blog.excerpt || (blog.content ?? '').replace(/[#*_`>]/g, '').slice(0, 160);
-
     return (
         <div className="tm-container pb-12">
             {latest && (
@@ -46,7 +44,7 @@ export default function BlogsListingClient({ blogs }: Props) {
                             {blogDate(latest)}{latest.category ? ` · ${latest.category.toLowerCase()}` : ''}{blogReadTime(latest) ? ` · ${blogReadTime(latest)} read` : ''}
                         </p>
                         <h2 className="font-display text-3xl font-bold leading-tight text-tm-white group-hover:text-tm-green md:text-4xl">{latest.title}</h2>
-                        <p className="mt-4 leading-relaxed">{excerpt(latest)}</p>
+                        <p className="mt-4 leading-relaxed">{blogExcerpt(latest)}</p>
                         <p className="mt-6 text-tm-green">→ less {latest.slug || latest.id}.md</p>
                     </div>
                 </Link>
@@ -82,7 +80,7 @@ export default function BlogsListingClient({ blogs }: Props) {
                                 {blog.category ? <span className="text-tm-amber">[{blog.category.toLowerCase()}]</span> : <span />}
                                 <span>
                                     <span className="block font-display text-xl font-medium text-tm-white group-hover:text-tm-green md:text-[1.35rem]">{blog.title}</span>
-                                    <span className="mt-1.5 block line-clamp-2">{excerpt(blog)}</span>
+                                    <span className="mt-1.5 block line-clamp-2">{blogExcerpt(blog)}</span>
                                 </span>
                                 <span className="text-tm-dim">{blogReadTime(blog)} →</span>
                             </Link>
