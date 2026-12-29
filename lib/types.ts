@@ -417,6 +417,18 @@ export interface Blog {
     updatedAt?: string;
 }
 
+/** The /uses page, edited in the admin under Uses. */
+export interface UsesPage {
+    intro?: string | null;
+    /** The "neofetch" box */
+    specs: { label: string; value: string }[];
+    groups: {
+        title: string;
+        path?: string | null;
+        items: { name: string; description?: string | null }[];
+    }[];
+}
+
 export interface PortfolioData {
     name: string;
     meta: Meta;
