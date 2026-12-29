@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { brandFor } from "@/lib/utils";
 
 const NAV_ITEMS = [
     { label: "work", href: "/projects" },
@@ -12,13 +13,6 @@ const NAV_ITEMS = [
 ];
 
 export const OPEN_COMMAND_PALETTE_EVENT = "open-command-palette";
-
-/** "Jane Doe" → "jane@doe"; a single name stays as it is. */
-function brandFor(name?: string) {
-    const parts = (name ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return "";
-    return parts.length === 1 ? parts[0] : `${parts[0]}@${parts[parts.length - 1]}`;
-}
 
 export default function SiteNav({ name, badge }: { name?: string; badge?: string }) {
     const brand = brandFor(name);
