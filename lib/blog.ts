@@ -16,6 +16,17 @@ export function blogReadTime(blog: Blog): string {
     return legacy ? legacy.replace(/\s*read$/i, "") : "";
 }
 
+/** Short preview: the excerpt, or the start of the post cut at a word, with "…". */
+export function blogExcerpt(blog: Blog, max = 160): string {
+    if (blog.excerpt) return blog.excerpt;
+    const text = (blog.content ?? "").replace(/[#*_`>]/g, "").trim();
+    if (text.length <= max) return text;
+    // One extra character, so a word that ends exactly at the limit is kept
+    const cut = text.slice(0, max + 1);
+    const lastSpace = cut.search(/\s\S*$/);
+    return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : text.slice(0, max)).replace(/[\s.,;:]+$/, "")}…`;
+}
+
 /** Cover image from whichever field the API provides. */
 export function blogCover(blog: Blog): string | undefined {
     return blog.coverImage || blog.image || undefined;
