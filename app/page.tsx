@@ -8,6 +8,7 @@ import CertificationsSection from '@/components/Certifications';
 import BlogsSection from '@/components/Blogs';
 import Stats from '@/components/Stats';
 import HireCta from '@/components/HireCta';
+import NewYearGreeting from '@/components/new-year-2027/NewYearGreeting';
 import PageShell from '@/components/site/PageShell';
 import { calculateTotalExperience, formatExperience } from '@/lib/utils';
 import { Suspense } from 'react';
@@ -209,6 +210,7 @@ async function BelowFold() {
 export default function Home() {
   return (
     <PageShell>
+      <NewYearGreeting />
       {/* Priority: Hero + About — skeleton until above-fold is ready */}
       <Suspense fallback={<HeroSkeleton />}>
         <AboveFold />
