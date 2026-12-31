@@ -19,6 +19,10 @@ Every pull request that changes how the app behaves raises the version and adds 
 
 If `development` already has a version that is not on `main` yet, add to that entry instead, and raise the number only if your change needs a bigger step.
 
+## 1.2.0 (2026-12-31)
+
+- Added a New Year 2027 greeting to the home page: about five seconds of full-screen fireworks, once per device, then a card that stays until it is closed. It shows from 1 to 3 January 2027 in the visitor's time zone, and is a still card when reduced motion is on. Preview it at any date with `/?newyear=preview` or `/?newyear=still`. It is meant to be deleted afterwards; the steps are at the top of `components/new-year-2027/NewYearGreeting.tsx`.
+
 ## 1.1.1 (2026-12-30)
 
 - Replaced the résumé PDF with the corrected version. Its address is the same.
