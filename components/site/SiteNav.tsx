@@ -27,13 +27,20 @@ function useCurrentSection(enabled: boolean) {
         const update = () => {
             const reached = NAV_ITEMS.filter(({ id }) => {
                 const el = document.getElementById(id);
-                return el && el.getBoundingClientRect().top <= window.innerHeight * 0.35;
+                // While the page is still loading its sections are hidden and measure 0
+                return el && el.getClientRects().length > 0 && el.getBoundingClientRect().top <= window.innerHeight * 0.35;
             });
             setCurrent(reached.at(-1)?.id ?? "home");
         };
         update();
         window.addEventListener("scroll", update, { passive: true });
-        return () => window.removeEventListener("scroll", update);
+        // The page grows when the sections appear
+        const observer = new ResizeObserver(update);
+        observer.observe(document.body);
+        return () => {
+            window.removeEventListener("scroll", update);
+            observer.disconnect();
+        };
     }, [enabled]);
     return current;
 }

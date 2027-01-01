@@ -19,6 +19,10 @@ Every pull request that changes how the app behaves raises the version and adds 
 
 If `development` already has a version that is not on `main` yet, add to that entry instead, and raise the number only if your change needs a bigger step.
 
+## 2.0.1 (2027-01-02)
+
+- The navigation no longer marks Contact as the current section when the home page opens.
+
 ## 2.0.0 (2027-01-02)
 
 A new design for the whole site, replacing the terminal look. Every address and feature stays.
