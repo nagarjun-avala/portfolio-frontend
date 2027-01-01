@@ -1,6 +1,16 @@
 "use client";
 import { useEffect } from "react";
 
+/** Two-letter country code, or null. Never rejects, so the visit still counts. */
+async function visitorCountry(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/country", { signal: AbortSignal.timeout(3000) });
+    return res.ok ? ((await res.json()).country ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * VisitorTracker
  * Silent client-side component that logs a single visit to the server
@@ -17,14 +27,16 @@ export default function VisitorTracker() {
       const apiBase =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
 
-      fetch(`${apiBase}/visitors`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          page: window.location.pathname || "/",
-          referrer: document.referrer || null,
-        }),
-      })
+      const referrer = document.referrer || null;
+
+      visitorCountry()
+        .then((country) =>
+          fetch(`${apiBase}/visitors`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ page: currentPath, referrer, country }),
+          }),
+        )
         .then(() => {
           try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* ignore */ }
         })
