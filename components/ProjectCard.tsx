@@ -1,43 +1,26 @@
 import Link from 'next/link';
 import { Project } from '@/lib/types';
-import ShotPlaceholder from './site/ShotPlaceholder';
+import Screenshot from './site/Screenshot';
 
-const statusLabel = (project: Project) => {
-    if (project.status === 'IN_PROGRESS') return { text: '◌ in progress', className: 'text-tm-amber' };
-    if (project.status === 'ARCHIVED') return { text: '◌ archived', className: 'text-tm-dim' };
-    if (project.liveLink) return { text: '● live', className: 'text-tm-green' };
-    return { text: '● shipped', className: 'text-tm-green' };
+export const projectStatus = (project: Project) => {
+    if (project.status === 'IN_PROGRESS') return 'In progress';
+    if (project.status === 'ARCHIVED') return 'Archived';
+    return project.liveLink ? 'Live' : 'Completed';
 };
 
-type Props = {
-    project: Project
-    index: number
-    headingLevel?: 'h2' | 'h3'
-}
-
-export default function ProjectCard({ project, index, headingLevel = 'h3' }: Props) {
-    const status = statusLabel(project);
-    const Heading = headingLevel;
+export default function ProjectCard({ project }: { project: Project }) {
     return (
-        <Link href={`/projects/${project.slug}`} className="tm-card group flex flex-col p-5 md:p-7">
-            <ShotPlaceholder src={project.imageUrl} alt="" className="mb-6 aspect-[16/8]" />
-            <div className="flex justify-between gap-4 text-xs text-tm-dim">
-                <span>
-                    {String(index + 1).padStart(2, "0")} · {project.category?.toLowerCase()}{project.year ? ` · ${project.year}` : ""}
-                </span>
-                <span className={status.className}>{status.text}</span>
+        <Link href={`/projects/${project.slug}`} className="group block">
+            {project.imageUrl && <Screenshot src={project.imageUrl} alt="" className="mb-5 aspect-[16/10]" sizes="(max-width: 768px) 100vw, 50vw" />}
+            <div className={project.imageUrl ? undefined : "border-t border-line pt-5"}>
+                <p className="flex flex-wrap justify-between gap-x-4 text-[15px]">
+                    <span className="text-brand">{[project.category, project.year].filter(Boolean).join(", ")}</span>
+                    <span className="text-dim">{projectStatus(project)}</span>
+                </p>
+                <h2 className="mt-2 font-display text-[1.75rem] font-bold leading-tight tracking-tight text-strong underline-offset-4 group-hover:underline">{project.title}</h2>
+                <p className="mt-2.5 leading-relaxed">{project.description}</p>
+                {project.tags.length > 0 && <p className="mt-3 text-[15px] text-dim">{project.tags.join(", ")}</p>}
             </div>
-            <Heading className="mt-3 font-display text-2xl font-bold text-tm-white group-hover:text-tm-green md:text-[1.75rem]">
-                {project.title}
-            </Heading>
-            <p className="mt-2 leading-relaxed">{project.description}</p>
-            {project.tags?.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-                    {project.tags.map((tag) => (
-                        <li key={tag} className="tm-tag">{tag.toLowerCase()}</li>
-                    ))}
-                </ul>
-            )}
         </Link>
     );
 }

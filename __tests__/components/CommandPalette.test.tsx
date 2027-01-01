@@ -23,7 +23,7 @@ describe('CommandPalette Component', () => {
 
   it('should not initially render until toggled', () => {
     render(<CommandPalette />);
-    expect(screen.queryByPlaceholderText(/Type a command or search/i)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Jump to a page/i)).not.toBeInTheDocument();
   });
 
   it('should open when Cmd+K or Ctrl+K is pressed', () => {
@@ -31,7 +31,7 @@ describe('CommandPalette Component', () => {
     
     fireEvent.keyDown(document, { key: 'k', metaKey: true });
     
-    expect(screen.getByPlaceholderText(/Type a command or search/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Jump to a page/i)).toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Projects')).toBeInTheDocument();
   });

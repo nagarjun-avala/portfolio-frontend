@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Blog } from '@/lib/types';
 import PageShell from '@/components/site/PageShell';
+import PageHeader from '@/components/site/PageHeader';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import BlogsListingClient from './BlogsListingClient';
 import { getPortfolio } from '@/lib/portfolio';
@@ -23,14 +24,8 @@ export default async function BlogsPage() {
 
     return (
         <PageShell>
-            <Breadcrumb segments={[{ label: "blog" }]} />
-            <header className="tm-container pb-8 pt-10">
-                <p className="tm-prompt mb-4">blog tail -f writing.log</p>
-                <h1 className="tm-h1">Writing<span className="tm-cursor" aria-hidden /></h1>
-                <p className="mt-6 max-w-2xl leading-relaxed md:text-[17px]">
-                    Notes on scaling systems, cloud costs and building products from zero.
-                </p>
-            </header>
+            <Breadcrumb segments={[{ label: "Writing" }]} />
+            <PageHeader title="Writing">Notes on scaling systems, cloud costs and building products from zero.</PageHeader>
             <BlogsListingClient blogs={blogs} />
         </PageShell>
     );

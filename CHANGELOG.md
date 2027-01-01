@@ -19,6 +19,19 @@ Every pull request that changes how the app behaves raises the version and adds 
 
 If `development` already has a version that is not on `main` yet, add to that entry instead, and raise the number only if your change needs a bigger step.
 
+## 2.0.0 (2027-01-02)
+
+A new design for the whole site, replacing the terminal look. Every address and feature stays.
+
+- Near-black background with a purple accent, new fonts for text (Inter), a new AV logo and matching icons.
+- The home page opens with a map of how one project is built. It is edited in the admin under Home map (API 1.2.0, admin 1.4.0) and is left out until there is one.
+- Projects with a screenshot are shown large on the home page, the others in a list. Experience and education share one line of years.
+- The contact form is also on the home page, and has an optional subject (stored by API 1.2.0 or later).
+- The navigation shows which section you are in. Uses moved to the footer and the search.
+- The home page headline can be edited in the admin; the greeting and rotating roles are gone.
+- Images are only shown where there is a real one. Nothing stands in for a missing screenshot.
+- Removed 17 packages that were no longer used.
+
 ## 1.3.0 (2027-01-01)
 
 - Visits are now recorded with the visitor's country, so the admin can show where visitors come from. Only the two-letter country code is sent, not a city or an exact location.

@@ -149,9 +149,8 @@ export function formatExperience(
   };
 }
 
-/** "Jane Doe" → "jane@doe"; a single name stays as it is. */
-export function brandFor(name?: string) {
-  const parts = (name ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "";
-  return parts.length === 1 ? parts[0] : `${parts[0]}@${parts[parts.length - 1]}`;
+/** The first sentence of a longer text, for a short summary. */
+export function firstSentence(text?: string | null) {
+  const clean = (text ?? "").trim();
+  return clean.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? clean;
 }

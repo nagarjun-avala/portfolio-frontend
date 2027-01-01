@@ -18,5 +18,5 @@ it('shows the location when it is set', async () => {
 it('leaves the location row out when it is empty', async () => {
     vi.mocked(getPortfolio).mockResolvedValue({ about: {} });
     render(await ContactPage());
-    expect(screen.queryByText('location')).not.toBeInTheDocument();
+    expect(screen.queryByText('Location')).not.toBeInTheDocument();
 });
