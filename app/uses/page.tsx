@@ -1,9 +1,9 @@
 import { Metadata } from 'next';
 import PageShell from '@/components/site/PageShell';
+import PageHeader from '@/components/site/PageHeader';
 import Breadcrumb from '@/components/site/Breadcrumb';
 import { getPortfolio } from '@/lib/portfolio';
 import type { UsesPage as UsesContent } from '@/lib/types';
-import { brandFor } from '@/lib/utils';
 
 export const metadata: Metadata = {
     title: 'Uses',
@@ -16,65 +16,43 @@ export default async function UsesPage() {
     const uses: UsesContent | null = data?.uses ?? null;
     const specs = uses?.specs ?? [];
     const groups = uses?.groups ?? [];
-    const brand = brandFor(data?.name);
+    const empty = !uses?.intro && specs.length === 0 && groups.length === 0;
 
     return (
         <PageShell>
-            <Breadcrumb segments={[{ label: "uses" }]} />
-            <header className="tm-container pb-9 pt-10">
-                <p className="tm-prompt mb-4">~ neofetch</p>
-                {specs.length > 0 && (
-                    <div className="tm-card mb-9 flex w-fit flex-col gap-6 px-7 py-6 sm:flex-row sm:items-center sm:gap-10 md:px-9">
-                        <pre aria-hidden className="text-lg leading-[1.15] text-tm-green md:text-[22px]">{"   ▄▄▄▄▄▄▄\n  █ ▄▄ ▄▄ █\n  █ ██ ██ █\n  █ ▀▀ ▀▀ █\n   ▀▀▀▀▀▀▀"}</pre>
-                        <div className="leading-[1.9]">
-                            {brand && (
-                                <>
-                                    <p>
-                                        {brand.split("@").map((part, i) => (
-                                            <span key={i}>{i > 0 && "@"}<span className="text-tm-green">{part}</span></span>
-                                        ))}
-                                    </p>
-                                    <p aria-hidden className="text-tm-dim">-----------------</p>
-                                </>
-                            )}
-                            <dl>
-                                {specs.map((spec, i) => (
-                                    <div key={i}><dt className="inline text-tm-green">{spec.label}</dt>: <dd className="inline">{spec.value}</dd></div>
-                                ))}
-                            </dl>
-                        </div>
-                    </div>
-                )}
-                <h1 className="tm-h1">Uses<span className="tm-cursor" aria-hidden /></h1>
-                {uses?.intro && <p className="mt-6 max-w-2xl whitespace-pre-line leading-relaxed md:text-[17px]">{uses.intro}</p>}
-                {!uses?.intro && specs.length === 0 && groups.length === 0 && (
-                    <p className="mt-6 text-tm-dim">
-                        {data ? "Nothing here yet." : "content is loading — refresh in a moment."}
-                    </p>
-                )}
-            </header>
+            <Breadcrumb segments={[{ label: "Uses" }]} />
+            <PageHeader title="Uses">
+                {uses?.intro || (empty ? (data ? "Nothing here yet." : "The content is loading. Please refresh in a moment.") : undefined)}
+            </PageHeader>
 
-            {groups.length > 0 && (
-                <div className="tm-container grid gap-5 pb-12 md:grid-cols-2 lg:grid-cols-3">
-                    {groups.map((group, i) => (
-                        <section key={i} className="tm-card p-6 md:p-7" aria-labelledby={`uses-${i}`}>
-                            <div className="flex justify-between text-xs text-tm-dim">
-                                <span className="text-tm-green">{group.path}</span>
-                                <span>{group.items.length} {group.items.length === 1 ? "item" : "items"}</span>
+            <div className="ui-container pb-24">
+                {specs.length > 0 && (
+                    <dl className="mb-20 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                        {specs.map((spec, i) => (
+                            <div key={i} className="border-t-2 border-brand-deep pb-7 pt-4">
+                                <dt className="text-dim">{spec.label}</dt>
+                                <dd className="mt-1 text-lg font-medium text-strong">{spec.value}</dd>
                             </div>
-                            <h2 id={`uses-${i}`} className="mb-2.5 mt-3 font-display text-2xl font-bold text-tm-white">{group.title}</h2>
-                            <ul>
-                                {group.items.map((item, j) => (
-                                    <li key={j} className="border-t border-dashed border-tm-line py-3">
-                                        <p className="font-bold text-tm-white">{item.name}</p>
-                                        {item.description && <p className="mt-0.5 text-[13px] text-tm-dim">{item.description}</p>}
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    ))}
-                </div>
-            )}
+                        ))}
+                    </dl>
+                )}
+                {groups.map((group, i) => (
+                    <section key={i} aria-labelledby={`uses-${i}`} className="grid gap-x-16 gap-y-4 border-t border-line py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
+                        <div>
+                            <h2 id={`uses-${i}`} className="font-display text-[1.75rem] font-bold leading-tight tracking-tight text-strong">{group.title}</h2>
+                            {group.path && <p className="mt-1.5 font-mono text-sm text-dim">{group.path}</p>}
+                        </div>
+                        <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+                            {group.items.map((item, j) => (
+                                <li key={j}>
+                                    <p className="font-semibold text-strong">{item.name}</p>
+                                    {item.description && <p className="mt-1">{item.description}</p>}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
         </PageShell>
     );
 }

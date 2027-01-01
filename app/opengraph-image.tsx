@@ -21,7 +21,7 @@ export default async function Image() {
         (
             <div
                 style={{
-                    background: '#0a0e0b',
+                    background: '#09090b',
                     width: '100%',
                     height: '100%',
                     display: 'flex',
@@ -52,7 +52,7 @@ export default async function Image() {
                         right: '-80px',
                         width: '500px',
                         height: '500px',
-                        background: 'radial-gradient(circle, rgba(92,242,155,0.15) 0%, transparent 70%)',
+                        background: 'radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%)',
                         borderRadius: '50%',
                     }}
                 />
@@ -63,12 +63,12 @@ export default async function Image() {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        background: 'rgba(92,242,155,0.12)',
-                        border: '1px solid rgba(92,242,155,0.3)',
+                        background: 'rgba(167,139,250,0.12)',
+                        border: '1px solid rgba(167,139,250,0.3)',
                         borderRadius: '100px',
                         padding: '8px 20px',
                         marginBottom: '24px',
-                        color: '#5cf29b',
+                        color: '#a78bfa',
                         fontSize: '18px',
                         fontWeight: 500,
                     }}
@@ -81,7 +81,7 @@ export default async function Image() {
                     style={{
                         fontSize: '80px',
                         fontWeight: 800,
-                        color: '#f0f5f2',
+                        color: '#f4f4f5',
                         lineHeight: 1.05,
                         marginBottom: '16px',
                         letterSpacing: '-2px',
@@ -95,7 +95,7 @@ export default async function Image() {
                     style={{
                         fontSize: '32px',
                         fontWeight: 400,
-                        color: '#c9d4cd',
+                        color: '#c4c4cc',
                         marginBottom: '40px',
                     }}
                 >
@@ -112,7 +112,7 @@ export default async function Image() {
                                 border: '1px solid rgba(255,255,255,0.1)',
                                 borderRadius: '8px',
                                 padding: '8px 18px',
-                                color: '#c9d4cd',
+                                color: '#c4c4cc',
                                 fontSize: '18px',
                             }}
                         >
@@ -127,7 +127,7 @@ export default async function Image() {
                         position: 'absolute',
                         bottom: '48px',
                         right: '64px',
-                        color: '#7f8e85',
+                        color: '#a1a1aa',
                         fontSize: '20px',
                     }}
                 >

@@ -161,10 +161,10 @@ function Sky({ playing, onEnd }: { playing: boolean; onEnd: () => void }) {
             type="button"
             onClick={onEnd}
             aria-label={TEXT.skipLabel}
-            className={`fixed inset-0 z-[110] h-full w-full cursor-pointer bg-tm-bg transition-opacity duration-[450ms] ${playing ? "" : "pointer-events-none opacity-0"}`}
+            className={`fixed inset-0 z-[110] h-full w-full cursor-pointer bg-page transition-opacity duration-[450ms] ${playing ? "" : "pointer-events-none opacity-0"}`}
         >
             <canvas ref={canvas} aria-hidden className="block h-full w-full font-display" />
-            <span className="absolute bottom-20 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-tm-line bg-tm-bg px-4 py-2 text-sm text-tm-white">
+            <span className="absolute bottom-20 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-line bg-page px-4 py-2 text-sm text-strong">
                 {TEXT.skip}
             </span>
         </button>,
@@ -207,16 +207,15 @@ function Card({ still, onClose }: { still: boolean; onClose: () => void }) {
     }, [still]);
 
     return (
-        <div className="tm-container pt-6">
+        <div className="ui-container pt-6">
             <section
                 aria-labelledby="new-year-title"
-                className={`tm-card relative flex min-h-[236px] items-end overflow-hidden shadow-[0_0_80px_color-mix(in_srgb,var(--tm-green)_8%,transparent)] md:min-h-44 md:items-center ${still ? "" : "animate-in fade-in slide-in-from-top-4 duration-500"}`}
+                className={`ui-card relative flex min-h-[236px] items-end overflow-hidden shadow-[0_0_80px_color-mix(in_srgb,var(--brand)_8%,transparent)] md:min-h-44 md:items-center ${still ? "" : "animate-in fade-in slide-in-from-top-4 duration-500"}`}
             >
                 <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
                 <div className="relative p-5 md:px-7">
-                    <p className="tm-prompt" aria-hidden>~ date +%Y</p>
-                    <h2 id="new-year-title" className="mb-2 mt-1.5 font-display text-[1.9rem] font-bold leading-[1.1] tracking-tight text-tm-white md:text-[2.75rem]">
-                        {TEXT.greeting} <span className="text-tm-green">{TEXT.year}</span>
+                    <h2 id="new-year-title" className="mb-2 mt-1.5 font-display text-[1.9rem] font-bold leading-[1.1] tracking-tight text-strong md:text-[2.75rem]">
+                        {TEXT.greeting} <span className="text-brand">{TEXT.year}</span>
                     </h2>
                     <p className="text-balance text-sm">{TEXT.message}</p>
                 </div>
@@ -224,7 +223,7 @@ function Card({ still, onClose }: { still: boolean; onClose: () => void }) {
                     type="button"
                     onClick={onClose}
                     aria-label={TEXT.closeLabel}
-                    className="absolute right-2 top-2 h-11 w-11 rounded-md border border-tm-line bg-tm-bg text-xl leading-none text-tm-fg transition-colors hover:border-tm-dim hover:text-tm-white md:right-3 md:top-3"
+                    className="absolute right-2 top-2 h-11 w-11 rounded-md border border-line bg-page text-xl leading-none text-body transition-colors hover:border-dim hover:text-strong md:right-3 md:top-3"
                 >
                     ×
                 </button>

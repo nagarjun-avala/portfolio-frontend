@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { Toaster } from "sonner";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Analytics } from "@vercel/analytics/react";
 import VisitorTracker from "@/components/VisitorTracker";
 import { getSiteSeo, siteMetadata, structuredData } from "@/lib/seo";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -34,25 +38,17 @@ export default async function RootLayout({
 }>) {
   const jsonLd = structuredData(await getSiteSeo());
   return (
-    <html lang="en" className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
       <head>
         {jsonLd.map((json, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
         ))}
       </head>
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
-          disableTransitionOnChange
-        >
-          <VisitorTracker />
-          <Toaster theme="dark" position="top-right" toastOptions={{ className: "font-mono" }} />
-          <CommandPalette />
-          {children}
-          <Analytics />
-        </ThemeProvider>
+        <VisitorTracker />
+        <CommandPalette />
+        {children}
+        <Analytics />
       </body>
     </html>
   );

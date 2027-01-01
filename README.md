@@ -1,40 +1,18 @@
 # 🚀 Portfolio Frontend
 
-The modern, responsive frontend for the Dynamic Portfolio, built with **Next.js 14**, **Tailwind CSS**, and **TypeScript**. This application delivers a premium user experience with smooth animations, dynamic content fetching, and a comprehensive admin interface.
+The public site at [nagarjun-avala.vercel.app](https://nagarjun-avala.vercel.app), built with Next.js, TypeScript and Tailwind CSS. All content comes from the portfolio API and is edited in a separate private admin.
 
-## ✨ Features
-
-- **Next.js App Router**: Utilizing React Server Components for optimal performance and SEO.
-- **Modern UI/UX**: Built with **Tailwind CSS** and **ShadCN/UI** for a polished, accessible design.
-- **Animations**: Rich interactions powered by **Framer Motion**.
-- **Admin Dashboard**: Secure interface for managing portfolio content (projects, blog, skills).
-- **Responsive Design**: Mobile-first architecture ensuring perfect rendering on all devices.
-- **Form Handling**: Type-safe forms with **React Hook Form** and **Zod** validation.
-
-## 🛠️ Tech Stack
-
-- **Framework**: [Next.js 14](https://nextjs.org/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Components**: [ShadCN/UI](https://ui.shadcn.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Form Management**: [React Hook Form](https://react-hook-form.com/)
-- **Validation**: [Zod](https://zod.dev/)
-
-## 📁 Project Structure
+## Where things are
 
 ```bash
-web-developer-folio/
-├── app/               # Next.js App Router pages and layouts
-│   ├── admin/         # Protected admin dashboard routes
-│   └── (public)/      # Public facing portfolio pages
-├── components/        # Reusable UI components
-│   ├── ui/            # Primitive ShadCN components
-│   └── ...            # Feature-specific components
-├── lib/               # Utility functions and shared logic
-├── public/            # Static assets
-└── package.json
+app/               # Pages (App Router), metadata, sitemap and share image
+components/        # Sections of the pages
+components/site/   # Navigation, footer and shared building blocks
+lib/               # Loading content, SEO, timeline and helpers
+app/globals.css    # Design tokens and the ui- classes
 ```
+
+Colours are tokens in `app/globals.css`: change them there, not in components.
 
 ## 🚦 Getting Started
 

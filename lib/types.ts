@@ -6,9 +6,9 @@ export interface Meta {
 
 export interface Hero {
     badge: string;
+    /** Words between *stars* are shown in the accent colour */
+    headline?: string;
     roles: string[];
-    titlePrefix: string;
-    titleSuffix: string;
     description: string;
     ctaPrimary: string;
     ctaSecondary: string;
@@ -420,13 +420,29 @@ export interface Blog {
 /** The /uses page, edited in the admin under Uses. */
 export interface UsesPage {
     intro?: string | null;
-    /** The "neofetch" box */
+    /** The box of system details */
     specs: { label: string; value: string }[];
     groups: {
         title: string;
         path?: string | null;
         items: { name: string; description?: string | null }[];
     }[];
+}
+
+export interface MapBox {
+    name: string;
+    tech?: string | null;
+}
+
+/** The project map on the home page, edited in the admin under Home map. */
+export interface HomeMap {
+    project?: string | null;
+    link?: string | null;
+    about?: string | null;
+    apps: MapBox[];
+    core?: string | null;
+    coreDetail?: string | null;
+    services: MapBox[];
 }
 
 export interface PortfolioData {

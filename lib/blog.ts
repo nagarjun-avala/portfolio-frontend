@@ -16,6 +16,16 @@ export function blogReadTime(blog: Blog): string {
     return legacy ? legacy.replace(/\s*read$/i, "") : "";
 }
 
+/** "System design, 15 Jan 2024, 5 min read", without the parts a post doesn't have. */
+export function blogMeta(blog: Blog, withCategory = true): string {
+    const date = blogDate(blog);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+        : date;
+    const readTime = blogReadTime(blog);
+    return [withCategory && blog.category, day, readTime && `${readTime} read`].filter(Boolean).join(", ");
+}
+
 /** Short preview: the excerpt, or the start of the post cut at a word, with "…". */
 export function blogExcerpt(blog: Blog, max = 160): string {
     if (blog.excerpt) return blog.excerpt;

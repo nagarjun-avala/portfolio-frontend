@@ -1,20 +1,18 @@
 import { HeroSection } from '@/components/Hero';
-import AboutSection from '@/components/About';
+import { Facts, TechStrip, type Fact } from '@/components/Snapshot';
 import ProjectsSection from '@/components/Projects';
-import ExperienceSection from '@/components/Experience';
+import AboutSection from '@/components/About';
 import SkillsSection from '@/components/Skills';
-import EducationSection from '@/components/Education';
-import CertificationsSection from '@/components/Certifications';
+import Journey from '@/components/Journey';
 import BlogsSection from '@/components/Blogs';
-import Stats from '@/components/Stats';
-import HireCta from '@/components/HireCta';
+import ContactSection from '@/components/ContactSection';
 import NewYearGreeting from '@/components/new-year-2027/NewYearGreeting';
 import PageShell from '@/components/site/PageShell';
 import { calculateTotalExperience, formatExperience } from '@/lib/utils';
 import { Suspense } from 'react';
 import { PortfolioDataTypes } from '@/lib/data';
 import { Metadata } from 'next';
-import { HeroSkeleton, SectionSkeleton } from '@/components/Skeletons';
+import { HeroSkeleton } from '@/components/Skeletons';
 import { unstable_cache } from 'next/cache';
 import { getPortfolio } from '@/lib/portfolio';
 
@@ -71,7 +69,7 @@ const getData = unstable_cache(
     const about = fetchedData.about ?? {};
 
     // Featured projects lead (in their featured order), then the rest in the
-    // order set in the admin. The home page shows the first four.
+    // order set in the admin. The home page shows the first three with a screenshot large.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const projects = [...(fetchedData.projects || [])].sort((a: any, b: any) =>
       Number(!!b.featured) - Number(!!a.featured) ||
@@ -89,17 +87,17 @@ const getData = unstable_cache(
         ...hero,
         badge: hero.badge || '',
         roles: hero.roles ?? [],
-        titlePrefix: hero.titlePrefix || '',
-        titleSuffix: hero.titleSuffix || '',
+        headline: hero.headline || '',
         description: hero.description || '',
         ctaPrimary: hero.ctaPrimaryText || '',
         ctaSecondary: hero.ctaSecondaryText || '',
         ctaPrimaryLink: hero.ctaPrimaryLink || undefined,
         ctaSecondaryLink: hero.ctaSecondaryLink || undefined,
       },
+      homeMap: fetchedData.homeMap ?? null,
       about: {
         ...about,
-        title: about.title || (firstName ? `Hi, I'm ${firstName}.` : ''),
+        title: about.title || (firstName ? `Hi, I'm ${firstName}.` : 'About'),
         experience: {
           years: totalYears,
           months: totalMonths,
@@ -139,86 +137,52 @@ const getData = unstable_cache(
 // settings (app/layout.tsx), plus a canonical URL.
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-// ---------------------------------------------------------------------------
-// Headline numbers — derived from the data so they never go stale
-// ---------------------------------------------------------------------------
-function buildStats(data: PortfolioDataTypes) {
-  const technologies = new Set(data.techStack.flatMap((stack) => stack.items)).size;
-  // Same rule as the "live" label on a project card
-  const live = data.projects.filter((p) => p.liveLink && p.status !== 'IN_PROGRESS' && p.status !== 'ARCHIVED').length;
-  const stats = [
-    { key: 'experience', value: data.about.experience.display, note: '● shipping' },
-    { key: 'projects', value: String(data.projects.length), note: live > 0 ? `▲ ${live} live` : '● built' },
-    { key: 'technologies', value: String(technologies), note: '● in the stack' },
-    { key: 'certifications', value: String(data.certifications.length), note: '✔ verified' },
-  ];
-  return stats.filter((stat) => stat.value && stat.value !== '0');
+const technologiesIn = (data: PortfolioDataTypes) => [...new Set(data.techStack.flatMap((stack) => stack.items))];
+
+// Headline numbers, counted from the data so they never go stale
+function buildFacts(data: PortfolioDataTypes): Fact[] {
+  return [
+    { value: data.about.experience.display, label: 'of experience' },
+    { value: String(data.projects.length), label: 'projects' },
+    { value: String(technologiesIn(data).length), label: 'technologies used' },
+    { value: String(data.certifications.length), label: 'certifications' },
+  ].filter((fact) => fact.value && fact.value !== '0');
 }
 
-// ---------------------------------------------------------------------------
-// Above-fold: Hero, stats and About — priority content, renders first
-// ---------------------------------------------------------------------------
-async function AboveFold() {
+async function Content() {
   const data = await getData();
-  if (!data) return <ContentUnavailable />;
+  // Only if the page was built while the API was unreachable; the next
+  // regeneration (within five minutes) fills it in.
+  if (!data) {
+    return (
+      <section className="ui-container py-24" role="status">
+        <p className="text-lg">The content is loading. Please refresh in a moment.</p>
+      </section>
+    );
+  }
   return (
     <>
-      <HeroSection data={data.hero} resumeUrl={data.about.resumeUrl} />
-      <Stats stats={buildStats(data)} />
-      <AboutSection data={data.about} name={data.name} badge={data.hero.badge} />
-    </>
-  );
-}
-
-// Shown only if the page was built while the API was unreachable; the next
-// regeneration (within five minutes) fills it in.
-function ContentUnavailable() {
-  return (
-    <section className="tm-container py-24" role="status">
-      <p className="tm-prompt mb-4">~ curl /api/portfolio</p>
-      <p className="text-tm-amber">content is loading — refresh in a moment.</p>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Below-fold: Projects → contact CTA — streams in after hero is painted
-// ---------------------------------------------------------------------------
-async function BelowFold() {
-  const data = await getData();
-  if (!data) return null;
-  return (
-    <>
+      <HeroSection data={data.hero} homeMap={data.homeMap} />
+      <TechStrip technologies={[...technologiesIn(data), ...data.projects.flatMap((p) => p.tags)]} />
+      <Facts facts={buildFacts(data)} />
       <ProjectsSection projects={data.projects} />
+      <AboutSection data={data.about} name={data.name} />
       <SkillsSection techStack={data.techStack} />
-      <div className="tm-container grid gap-12 py-12 lg:grid-cols-[1.4fr_1fr]">
-        <ExperienceSection experience={data.experience} />
-        <div className="space-y-12">
-          <CertificationsSection certifications={data.certifications} />
-          <EducationSection education={data.education} />
-        </div>
-      </div>
+      <Journey experience={data.experience} education={data.education} certifications={data.certifications} />
       <BlogsSection blogs={data.blogs} />
-      <HireCta />
+      <div className="mt-22 lg:mt-35">
+        <ContactSection email={data.meta.email} phone={data.meta.phone} location={data.about.location} socials={data.socials ?? []} />
+      </div>
     </>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Page root — two independent Suspense boundaries for streaming
-// ---------------------------------------------------------------------------
 export default function Home() {
   return (
     <PageShell>
       <NewYearGreeting />
-      {/* Priority: Hero + About — skeleton until above-fold is ready */}
       <Suspense fallback={<HeroSkeleton />}>
-        <AboveFold />
-      </Suspense>
-
-      {/* Deferred: rest of page streams in after hero is painted */}
-      <Suspense fallback={<><SectionSkeleton /><SectionSkeleton /></>}>
-        <BelowFold />
+        <Content />
       </Suspense>
     </PageShell>
   );

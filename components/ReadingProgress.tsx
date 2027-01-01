@@ -20,8 +20,8 @@ export default function ReadingProgress() {
     }, []);
 
     return (
-        <div aria-hidden className="sticky top-16 z-40 h-0.5 bg-tm-line">
-            <div className="h-full origin-left bg-tm-green" style={{ transform: `scaleX(${progress})` }} />
+        <div aria-hidden className="sticky top-20 z-40 h-0.5 bg-line">
+            <div className="h-full origin-left bg-brand" style={{ transform: `scaleX(${progress})` }} />
         </div>
     );
 }
