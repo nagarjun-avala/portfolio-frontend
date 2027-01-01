@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Project } from '@/lib/types';
 import ProjectCard from '@/components/ProjectCard';
+import Filters from '@/components/site/Filters';
 
 type Props = {
     projects: Project[];
@@ -30,53 +31,16 @@ export default function ProjectsListingClient({ projects }: Props) {
     }, [projects, search, category]);
 
     return (
-        <div className="tm-container pb-12">
-            <div className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-center">
-                <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Filter by category">
-                    <span className="text-tm-dim">$ grep --category=</span>
-                    <button type="button" className="tm-chip" aria-pressed={!category} onClick={() => setCategory(null)}>
-                        all ({projects.length})
-                    </button>
-                    {categories.map((cat) => (
-                        <button
-                            key={cat}
-                            type="button"
-                            className="tm-chip"
-                            aria-pressed={category === cat}
-                            onClick={() => setCategory(category === cat ? null : cat)}
-                        >
-                            {cat.toLowerCase()}
-                        </button>
-                    ))}
-                </div>
-                <label className="relative lg:ml-auto lg:w-80">
-                    <span className="sr-only">Search projects</span>
-                    <span aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-tm-dim">/</span>
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="search projects…"
-                        className="tm-input py-2.5 pl-9 text-sm"
-                    />
-                </label>
-            </div>
-
+        <div className="ui-container pb-24">
+            <Filters of="projects" categories={categories} category={category} onCategory={setCategory} search={search} onSearch={setSearch} />
+            <p className="sr-only" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'project' : 'projects'} shown</p>
             {filtered.length === 0 ? (
-                <p className="py-20 text-center text-tm-dim" role="status">
-                    grep: no projects match{search ? ` “${search}”` : ""} — try another filter
-                </p>
+                <p className="py-20 text-lg">No projects match. Try another word or category.</p>
             ) : (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    {filtered.map((project) => (
-                        <ProjectCard key={project.id} project={project} index={projects.indexOf(project)} headingLevel="h2" />
-                    ))}
+                <div className="mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2">
+                    {filtered.map((project) => <ProjectCard key={project.id} project={project} />)}
                 </div>
             )}
-
-            <p className="mt-7 text-center text-tm-dim" aria-live="polite">
-                -- {filtered.length} item{filtered.length === 1 ? '' : 's'} · end of listing --
-            </p>
         </div>
     );
 }

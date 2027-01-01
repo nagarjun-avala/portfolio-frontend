@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Blog } from '@/lib/types';
-import ShotPlaceholder from '@/components/site/ShotPlaceholder';
-import { blogCover, blogDate, blogExcerpt, blogReadTime, blogPath } from '@/lib/blog';
+import Filters from '@/components/site/Filters';
+import Screenshot from '@/components/site/Screenshot';
+import { blogCover, blogDate, blogExcerpt, blogMeta, blogPath } from '@/lib/blog';
 
 type Props = {
     blogs: Blog[];
@@ -18,7 +19,6 @@ export default function BlogsListingClient({ blogs }: Props) {
         () => [...blogs].sort((a, b) => blogDate(b).localeCompare(blogDate(a))),
         [blogs]
     );
-    const [latest] = sorted;
 
     const categories = useMemo(
         () => Array.from(new Set(blogs.map((b) => b.category).filter(Boolean))) as string[],
@@ -34,58 +34,28 @@ export default function BlogsListingClient({ blogs }: Props) {
     }, [sorted, search, category]);
 
     return (
-        <div className="tm-container pb-12">
-            {latest && (
-                <Link href={blogPath(latest)} className="tm-card group mb-12 grid gap-8 p-4 md:grid-cols-2">
-                    <ShotPlaceholder src={blogCover(latest)} alt="" className="aspect-video md:aspect-auto md:min-h-72" />
-                    <div className="px-2 py-3">
-                        <span className="rounded border border-tm-green px-2.5 py-1 text-xs text-tm-green">● latest</span>
-                        <p className="mb-2.5 mt-5 text-sm text-tm-dim">
-                            {blogDate(latest)}{latest.category ? ` · ${latest.category.toLowerCase()}` : ''}{blogReadTime(latest) ? ` · ${blogReadTime(latest)} read` : ''}
-                        </p>
-                        <h2 className="font-display text-3xl font-bold leading-tight text-tm-white group-hover:text-tm-green md:text-4xl">{latest.title}</h2>
-                        <p className="mt-4 leading-relaxed">{blogExcerpt(latest)}</p>
-                        <p className="mt-6 text-tm-green">→ less {latest.slug || latest.id}.md</p>
-                    </div>
-                </Link>
-            )}
-
-            <div className="mb-3 flex flex-col gap-4 lg:flex-row lg:items-center">
-                <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Filter by tag">
-                    <span className="text-tm-dim">$ ls --tag=</span>
-                    <button type="button" className="tm-chip" aria-pressed={!category} onClick={() => setCategory(null)}>all</button>
-                    {categories.map((cat) => (
-                        <button key={cat} type="button" className="tm-chip" aria-pressed={category === cat} onClick={() => setCategory(category === cat ? null : cat)}>
-                            {cat.toLowerCase()}
-                        </button>
-                    ))}
-                </div>
-                <label className="relative lg:ml-auto lg:w-80">
-                    <span className="sr-only">Search posts</span>
-                    <span aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-tm-dim">/</span>
-                    <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="search posts…" className="tm-input py-2.5 pl-9 text-sm" />
-                </label>
-            </div>
-
+        <div className="ui-container pb-24">
+            <Filters of="articles" categories={categories} category={category} onCategory={setCategory} search={search} onSearch={setSearch} />
+            <p className="sr-only" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'article' : 'articles'} shown</p>
             {filtered.length === 0 ? (
-                <p className="py-20 text-center text-tm-dim" role="status">
-                    ls: no posts match{search ? ` “${search}”` : ''}
-                </p>
+                <p className="py-20 text-lg">{blogs.length === 0 ? "No articles yet." : "No articles match. Try another word or category."}</p>
             ) : (
-                <ul>
-                    {filtered.map((blog) => (
-                        <li key={blog.id}>
-                            <Link href={blogPath(blog)} className="group grid gap-1.5 border-b border-dashed border-tm-line py-6 md:grid-cols-[130px_190px_1fr_auto] md:gap-3">
-                                <span className="text-tm-dim">{blogDate(blog)}</span>
-                                {blog.category ? <span className="text-tm-amber">[{blog.category.toLowerCase()}]</span> : <span />}
-                                <span>
-                                    <span className="block font-display text-xl font-medium text-tm-white group-hover:text-tm-green md:text-[1.35rem]">{blog.title}</span>
-                                    <span className="mt-1.5 block line-clamp-2">{blogExcerpt(blog)}</span>
-                                </span>
-                                <span className="text-tm-dim">{blogReadTime(blog)} →</span>
-                            </Link>
-                        </li>
-                    ))}
+                <ul className="mt-10 border-b border-line">
+                    {filtered.map((blog) => {
+                        const cover = blogCover(blog);
+                        return (
+                            <li key={blog.id} className="group border-t border-line">
+                                <Link href={blogPath(blog)} className={`grid items-center gap-x-12 gap-y-5 py-8 ${cover ? "md:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
+                                    <div className="max-w-3xl">
+                                        <p className="text-[15px] text-dim">{blogMeta(blog)}</p>
+                                        <h2 className="mt-2 font-display text-[1.75rem] font-bold leading-tight tracking-tight text-strong underline-offset-4 group-hover:underline">{blog.title}</h2>
+                                        <p className="mt-2.5 leading-relaxed">{blogExcerpt(blog)}</p>
+                                    </div>
+                                    {cover && <Screenshot src={cover} alt="" className="aspect-[16/9] max-md:order-first" sizes="(max-width: 768px) 100vw, 320px" />}
+                                </Link>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
         </div>

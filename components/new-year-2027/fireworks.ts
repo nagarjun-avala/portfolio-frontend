@@ -10,11 +10,11 @@ export function readPalette(element: Element): Palette {
     const style = getComputedStyle(element);
     const colour = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
     return {
-        green: colour("--tm-green", "#5cf29b"),
-        amber: colour("--tm-amber", "#ffb547"),
-        red: colour("--tm-red", "#ff6b6b"),
-        white: colour("--tm-white", "#f0f5f2"),
-        bg: colour("--tm-bg", "#0a0e0b"),
+        green: colour("--brand", "#a78bfa"),
+        amber: colour("--info", "#67e8f9"),
+        red: colour("--danger", "#f87171"),
+        white: colour("--strong", "#f4f4f5"),
+        bg: colour("--page", "#09090b"),
         displayFont: style.fontFamily || "sans-serif",
     };
 }

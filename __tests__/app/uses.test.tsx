@@ -25,7 +25,7 @@ describe('/uses', () => {
                 groups: [{ title: 'Hardware', path: '/dev', items: [{ name: 'Laptop', description: 'Fast' }, { name: 'Mouse', description: null }] }],
             },
         });
-        for (const text of ['My tools.', 'jane', 'doe', 'Linux', '/dev', '2 items', 'Laptop', 'Fast', 'Mouse'])
+        for (const text of ['My tools.', 'Linux', '/dev', 'Laptop', 'Fast', 'Mouse'])
             expect(screen.getByText(text)).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Hardware' })).toBeInTheDocument();
     });

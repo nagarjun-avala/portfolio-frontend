@@ -1,8 +1,9 @@
-import Link from 'next/link';
-import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 import { Project } from '@/lib/types';
 import Breadcrumb from './site/Breadcrumb';
-import ShotPlaceholder from './site/ShotPlaceholder';
+import Pager from './site/Pager';
+import Screenshot from './site/Screenshot';
+import { projectStatus } from './ProjectCard';
 
 type Props = {
     project: Project
@@ -10,130 +11,77 @@ type Props = {
     nextProject: Project | null
 }
 
-const statusText = (project: Project) => {
-    if (project.status === 'IN_PROGRESS') return { text: '◌ in progress', className: 'text-tm-amber' };
-    if (project.status === 'ARCHIVED') return { text: '◌ archived', className: 'text-tm-dim' };
-    return { text: project.liveLink ? '● live' : '● shipped', className: 'text-tm-green' };
-};
-
 const ProjectDetail = ({ project, prevProject, nextProject }: Props) => {
-    const status = statusText(project);
-    const meta: [string, string | undefined][] = [
-        ['client', project.client],
-        ['role', project.role],
-        ['year', project.year],
-        ['category', project.category?.toLowerCase()],
-    ];
+    const facts = [
+        ["Client", project.client],
+        ["Role", project.role],
+        ["Year", project.year],
+        ["Status", projectStatus(project)],
+        ["Stack", project.tags.join(", ")],
+    ].filter(([, value]) => value);
+    const sections = [
+        ["The challenge", project.challenge],
+        ["The solution", project.solution],
+    ].filter(([, text]) => text);
+    const gallery = (project.gallery ?? []).filter(Boolean);
 
     return (
         <article>
-            <Breadcrumb segments={[{ label: "work", href: "/projects" }, { label: project.slug }]} />
+            <Breadcrumb segments={[{ label: "Projects", href: "/projects" }, { label: project.title }]} />
 
-            <header className="tm-container grid items-end gap-10 pb-9 pt-10 lg:grid-cols-[1.4fr_1fr]">
+            <header className="ui-container grid items-end gap-x-16 gap-y-9 pb-12 pt-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                 <div>
-                    <p className="tm-prompt mb-4">{project.slug} git:(<span className="text-tm-amber">main</span>) cat README.md</p>
-                    <h1 className="tm-h1">{project.title}</h1>
-                    <p className="mt-6 leading-relaxed md:text-[17px]">{project.description}</p>
+                    {project.category && <p className="text-brand">{project.category}</p>}
+                    <h1 className="ui-h1 mt-3">{project.title}</h1>
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed">{project.description}</p>
+                    {(project.liveLink || project.githubUrl) && (
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                            {project.liveLink && <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="ui-btn">Live demo <ArrowUpRight size={18} aria-hidden /></a>}
+                            {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="ui-btn-outline">GitHub <ArrowUpRight size={18} aria-hidden /></a>}
+                        </div>
+                    )}
                 </div>
-                <dl className="tm-card grid grid-cols-[100px_1fr] gap-y-3 p-5 md:p-6">
-                    {meta.filter(([, value]) => value).map(([key, value]) => (
-                        <div key={key} className="contents">
-                            <dt className="text-tm-dim">{key}</dt>
-                            <dd className="text-tm-white">{value}</dd>
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] border-b border-line">
+                    {facts.map(([label, value]) => (
+                        <div key={label} className="col-span-2 grid grid-cols-subgrid border-t border-line py-3">
+                            <dt className="pr-6 text-dim">{label}</dt>
+                            <dd className="text-strong">{value}</dd>
                         </div>
                     ))}
-                    <dt className="text-tm-dim">status</dt>
-                    <dd className={status.className}>{status.text}</dd>
                 </dl>
             </header>
 
-            <div className="tm-container">
-                <ShotPlaceholder src={project.imageUrl} alt={`Screenshot of ${project.title}`} sizes="100vw" priority className="aspect-video rounded-lg" />
-            </div>
-
-            <div className="tm-container grid gap-12 py-16 lg:grid-cols-[1fr_340px] lg:gap-14">
-                <div className="space-y-10">
-                    {project.challenge && (
-                        <section>
-                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>The challenge</h2>
-                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.challenge}</p>
-                        </section>
-                    )}
-                    {project.solution && (
-                        <section>
-                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>The solution</h2>
-                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.solution}</p>
-                        </section>
-                    )}
-                    {!project.challenge && !project.solution && (
-                        <section>
-                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>Overview</h2>
-                            <p className="mt-4 text-base leading-[1.8] md:text-[17px]">{project.description}</p>
-                        </section>
-                    )}
-                    {project.gallery && project.gallery.filter(Boolean).length > 0 && (
-                        <section>
-                            <h2 className="font-display text-3xl font-bold text-tm-white"><span className="text-tm-green"># </span>Gallery</h2>
-                            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                                {project.gallery.filter(Boolean).map((img, i) => (
-                                    <div key={img} className="tm-shot relative aspect-video">
-                                        <Image src={img} alt={`${project.title} screenshot ${i + 1}`} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-                    )}
+            {project.imageUrl && (
+                <div className="ui-container">
+                    <Screenshot src={project.imageUrl} alt={`Screenshot of ${project.title}`} sizes="(max-width: 1320px) 100vw, 1200px" priority className="aspect-[16/10]" />
                 </div>
+            )}
 
-                <aside className="tm-card h-fit p-6">
-                    <h2 className="mb-3.5 text-sm text-tm-dim">{"// stack"}</h2>
-                    <ul className="flex flex-wrap gap-2">
-                        {project.tags.map((tag) => (
-                            <li key={tag} className="tm-tag">{tag.toLowerCase()}</li>
-                        ))}
-                    </ul>
-                    {(project.liveLink || project.githubUrl) && (
-                        <>
-                            <h2 className="mb-3 mt-7 text-sm text-tm-dim">{"// links"}</h2>
-                            <div className="flex flex-col gap-2.5">
-                                {project.liveLink && (
-                                    <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="tm-btn-outline">$ open --live ↗</a>
-                                )}
-                                {project.githubUrl && (
-                                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="tm-btn-ghost">$ git clone ↗</a>
-                                )}
-                            </div>
-                        </>
-                    )}
-                </aside>
-            </div>
-
-            <nav aria-label="More projects" className="tm-container">
-                <div className="grid overflow-hidden rounded-lg border border-tm-line sm:grid-cols-2">
-                    {prevProject ? (
-                        <Link href={`/projects/${prevProject.slug}`} className="flex flex-col gap-2 p-6 hover:bg-tm-panel">
-                            <span className="text-tm-dim">← cd ../prev</span>
-                            <span className="font-display text-xl font-bold text-tm-white">{prevProject.title}</span>
-                        </Link>
-                    ) : (
-                        <Link href="/projects" className="flex flex-col gap-2 p-6 hover:bg-tm-panel">
-                            <span className="text-tm-dim">← cd ..</span>
-                            <span className="font-display text-xl font-bold text-tm-white">All projects</span>
-                        </Link>
-                    )}
-                    {nextProject ? (
-                        <Link href={`/projects/${nextProject.slug}`} className="flex flex-col gap-2 border-t border-tm-line p-6 text-right hover:bg-tm-panel sm:border-l sm:border-t-0">
-                            <span className="text-tm-dim">cd ../next →</span>
-                            <span className="font-display text-xl font-bold text-tm-white">{nextProject.title}</span>
-                        </Link>
-                    ) : (
-                        <Link href="/projects" className="flex flex-col gap-2 border-t border-tm-line p-6 text-right hover:bg-tm-panel sm:border-l sm:border-t-0">
-                            <span className="text-tm-dim">cd .. →</span>
-                            <span className="font-display text-xl font-bold text-tm-white">All projects</span>
-                        </Link>
-                    )}
+            {sections.length > 0 && (
+                <div className="ui-container pt-16">
+                    {sections.map(([title, text]) => (
+                        <section key={title} className="grid gap-x-16 gap-y-3 border-t border-line py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
+                            <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-strong">{title}</h2>
+                            <p className="max-w-[70ch] whitespace-pre-line text-[17px] leading-[1.75]">{text}</p>
+                        </section>
+                    ))}
                 </div>
-            </nav>
+            )}
+
+            {gallery.length > 0 && (
+                <section aria-labelledby="gallery-title" className="ui-container pt-10">
+                    <h2 id="gallery-title" className="font-display text-[1.9rem] font-bold tracking-tight text-strong">Gallery</h2>
+                    <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                        {gallery.map((img, i) => <Screenshot key={img} src={img} alt={`${project.title} screenshot ${i + 1}`} className="aspect-[16/10]" sizes="(max-width: 640px) 100vw, 50vw" />)}
+                    </div>
+                </section>
+            )}
+
+            <Pager
+                label="More projects"
+                prev={prevProject ? { href: `/projects/${prevProject.slug}`, title: prevProject.title } : { href: "/projects", title: "All projects" }}
+                next={nextProject ? { href: `/projects/${nextProject.slug}`, title: nextProject.title } : { href: "/projects", title: "All projects" }}
+            />
         </article>
     );
 }
